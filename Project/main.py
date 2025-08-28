@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 import os
 
 st.set_page_config(
@@ -31,8 +32,17 @@ def get_resume_files():
     return resume_files    
 
 
-# Load resume files
+def load_job_descriptions():
+    try:
+        df = pd.read_csv('data/job_descriptions.csv')
+        return df
+    except FileNotFoundError:
+        st.warning("Job descriptions File not Found!")
+
+
+# Load resume files, job descriptions
 resume_files = get_resume_files()
+job_descriptions = load_job_descriptions()
 
 
 
@@ -55,17 +65,35 @@ with tab1:
                 "Select Designation",
                 designations
             )
+
+            # filter resumes by designation
+            filtered_resumes = [r for r in resume_files if r['designation'] == selected_designation]
+            resume_options = [r['display_name'] for r in filtered_resumes]
         
         else:
             st.error("No resume files found in 'data/resume' directory ")
             selected_designation = None
-
+            filtered_resumes =[]
+            resume_options =[]
 
     with col2:
-        st.write("Select Resume")
+        if filtered_resumes:
+            selected_resume_idx = st.selectbox(
+                "Select Resume",
+                range(len(resume_options)),
+                format_func=lambda x: resume_options[x]
+            )
+            selected_resume= filtered_resumes[selected_resume_idx]
+        else:
+            selected_resume = None
 
     with col3:
-        st.write("Select Job Role")
+        job_titles = job_descriptions['job_title'].tolist()
+        selected_job_title = st.selectbox(
+            "Select Job Role",
+            job_titles
+        )
+        selected_job = job_descriptions[job_descriptions['job_title'] == selected_job_title].iloc[0]
 
 
 
