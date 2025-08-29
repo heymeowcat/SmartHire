@@ -2,6 +2,9 @@ import streamlit as st
 import pandas as pd
 import os
 
+from utils.pdf_extractor import extract_text_from_pdf
+from genAI.parser import extract_resume_features
+
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
     layout="wide"
@@ -43,6 +46,10 @@ def load_job_descriptions():
 # Load resume files, job descriptions
 resume_files = get_resume_files()
 job_descriptions = load_job_descriptions()
+
+
+if 'resume_features' not in st.session_state:
+    st.session_state.resume_features = None
 
 
 
@@ -95,8 +102,43 @@ with tab1:
         )
         selected_job = job_descriptions[job_descriptions['job_title'] == selected_job_title].iloc[0]
 
+    #testing parser
+    if selected_resume:
+        analyze_col1, analyze_col2 = st.columns([2,3])
 
+        with analyze_col1:
+            if st.button("Analyze Resume", type="primary", use_container_width=True):
+                with st.spinner("Analyzing resume... Please wait."):
+                    try:
+                        resume_text = extract_text_from_pdf(selected_resume['path'])
 
+                        if resume_text:
+                            st.session_state.resume_features = extract_resume_features(resume_text)
+                            st.success("Resume text extracted successfully!")
+                            st.rerun()
+                        else:
+                            st.error("Could not extract text from PDF. Please check the file.")
+                    except Exception as e:
+                        st.error("Error analyzing resume: {str(e)}")
+                with analyze_col2:
+                    st.markdown("""
+                    <div class="info-card">
+                    <strong>Analysis includes:</strong><br>
+                    - Personal Information extraction<br>
+                    - Skills and experience assessment<br>
+                    - Job fit evaluation<br>
+                    - Interview readiness scoring
+                    </div>
+                    """, unsafe_allow_html=True)
+
+    # results
+    if st.session_state.resume_features:
+        st.markdown("---")
+        st.subheader("Analysus Result")
+
+        features = st.session_state.resume_features
+
+        st.write(features)
 
 
 # Tab 2
