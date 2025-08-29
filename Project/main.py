@@ -4,6 +4,7 @@ import os
 
 from utils.pdf_extractor import extract_text_from_pdf
 from genAI.parser import extract_resume_features
+from train_model.resume_score_predictor import score_predict, train_model as train_resume_model
 
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
@@ -41,6 +42,35 @@ def load_job_descriptions():
         return df
     except FileNotFoundError:
         st.warning("Job descriptions File not Found!")
+
+
+# Initialize models
+@st.cache_data
+def Initialize_models():
+    models_initiated = True
+
+    #resume score model
+    if not os.path.exists('model/resume_score_model.pkl'):
+        st.info("Training resume score mode... This may take a moment!")
+        try:
+            train_resume_model()
+            st.success("Resume score model trained successfully!")
+        except Exception as e:
+            st.error(f"Error training resume score model: {str(e)}")
+            models_initiated = False
+
+    #experience level model testing goes here
+
+
+    return models_initiated
+
+models_ready = Initialize_models()
+
+if not models_ready:
+    st.error("Models failed to initialize")
+    st.stop()
+
+
 
 
 # Load resume files, job descriptions
@@ -139,6 +169,15 @@ with tab1:
         features = st.session_state.resume_features
 
         st.write(features)
+
+        # testing resume score prediction
+        resume_score = score_predict(features)
+        st.markdown(f"""
+        <h4>Resume Quality Score<h4>
+        <h2>{resume_score:.1f}/10</h2>
+        """, unsafe_allow_html=True)
+
+
 
 
 # Tab 2
