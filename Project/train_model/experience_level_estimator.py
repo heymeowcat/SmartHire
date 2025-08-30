@@ -6,9 +6,9 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 
-DATASET_PATH="Project/data/experience_level_training_dataset_backup.csv"
-CLEANED_DATASET_PATH="Project/output/cleaned_experience_level_training_dataset.csv"
-MODEL_PATH="Project/model//experience_level_model.pkl"
+DATASET_PATH="data/experience_level_training_dataset_backup.csv"
+CLEANED_DATASET_PATH="output/cleaned_experience_level_training_dataset.csv"
+MODEL_PATH="model/experience_level_model.pkl"
 
 def clean_data(df):
     feature_columns=['total_experience_years','skills_list','experience_level']

@@ -5,6 +5,7 @@ import os
 from utils.pdf_extractor import extract_text_from_pdf
 from genAI.parser import extract_resume_features
 from train_model.resume_score_predictor import score_predict, train_model as train_resume_model
+from train_model.experience_level_estimator import experience_level_predict, train_model as train_exp_model
 
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
@@ -51,7 +52,7 @@ def Initialize_models():
 
     #resume score model
     if not os.path.exists('model/resume_score_model.pkl'):
-        st.info("Training resume score mode... This may take a moment!")
+        st.info("Training resume score model... This may take a moment!")
         try:
             train_resume_model()
             st.success("Resume score model trained successfully!")
@@ -59,8 +60,15 @@ def Initialize_models():
             st.error(f"Error training resume score model: {str(e)}")
             models_initiated = False
 
-    #experience level model testing goes here
-
+    #experience level model
+    if not os.path.exists('model/experience_level_model.pkl'):
+        st.info("Training experience level model... This may take a moment!")
+        try:
+            train_exp_model()
+            st.success("Experience level model trained successfully!")
+        except Exception as e:
+            st.error(f"Error training experience level model: {str(e)}")
+            models_initiated = False
 
     return models_initiated
 
@@ -172,6 +180,12 @@ with tab1:
             'has_research_work':features.get('has_research_work',0)
             }
 
+            features_for_experience_level_model ={
+            'total_experience_years': features.get('total_experience_years',0),
+            'skills_list' : ",".join(features.get('skills',[])),
+            'project_count': len(features.get('projects',[])),
+            'leadership_experience':1.0 if features.get('leadership_experience') not in [None, 0] else 0.0
+            }
 
             col1, col2 = st.columns(2)
 
@@ -226,7 +240,7 @@ with tab1:
 
         with col1:
             try:
-                predicted_experience = "Senior"
+                predicted_experience = experience_level_predict(features_for_experience_level_model)
                 st.markdown("###### Experience Level")
                 st.markdown(f"## {predicted_experience}")
             except Exception as e:
@@ -240,7 +254,7 @@ with tab1:
                 st.error(f"Error in resume scoring: {str(e)}")
         with col3:
             try:
-                job_fit_result = "Fit"
+                job_fit_result = "-"
                 st.markdown("###### Job Fit")
                 st.markdown(f"## {job_fit_result}")
 
