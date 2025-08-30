@@ -99,3 +99,42 @@ def GET_PROMPT_QA(resume_features,job_description,job_fit_reason,experience_leve
         '''
 
     return PROMPT_QA
+
+def GET_PROMPT_CODE_EVALUATOR(
+        question_text:str,
+        reference_answer:str,
+        student_answer:str
+):
+
+     PROMPT = f'''
+            
+            You are a programming evaluator. 
+            You will compare a student's code with a reference solution and evaluate it.
+
+            Question: {question_text}
+
+            Evaluation Criteria:
+            1. Correctness of the solution.
+            2. Syntax and logical accuracy.
+            3. Completeness of the answer.
+            
+            Scoring:
+            - Provide a score between 0 (poor) to 10 (perfect).
+            - The score must be an integer.
+
+            Output Format (strict JSON only, no explanations outside JSON):
+            "score": "between 0-10",
+            "feedback": "detailed feedback on the student code"
+            
+
+            Now evaluate the following:
+
+            Reference Solution:
+            {reference_answer}
+
+            Student's Code:
+            {student_answer}
+
+     '''
+
+     return PROMPT
