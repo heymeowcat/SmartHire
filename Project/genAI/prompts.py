@@ -28,21 +28,42 @@ def GET_PROMPT_RESUME_FEATURES(resume_text):
     resume_json_dump = json.dumps(resume_features, indent=4)
 
     PROMPT_RESUME_FEATURES = f"""
-            You are an AI assistant that extracts structured information from resumes.
+    Extract the following information from this resume text and return as JSON:
 
-            Convert the following resume text into a JSON object with this schema:
+    Resume Text:
+    {resume_text}
 
-            {resume_json_dump}
+    Extract and return JSON with exact structure:
+    {{
+        "full_name": "extract full name",
+        "email": "extract email",
+        "phone": "extract phone number",
+        "education": {{
+            "degree": "extract degree",
+            "major": "extract major/field",
+            "university": "extract university name",
+            "start_date": "extract start date",
+            "end_date": "extract end date",
+            "grade": "extract grade/GPA"
+        }},
+        "total_experience_years": calculate total years of experience as float,
+        "education_level": "Bachelor's/Master's/PhD/Diploma/None",
+        "Leadership_experience": count leadership roles as integer,
+        "has_research_work": 1 if research mentioned else 0,
+        "skills": ["List", "of", "technical", "skills"],
+        "projects": ["List", "of", "prject", "names"],
+        "certifications": ["List", "of", "certifications"]
+    }}
 
-            Resume Text:
-            {resume_text}
+    Rules:
+    - Return valid JSON only
+    - Use "None" for missing values
+    - Calculate experience from work history
+    - Include only technical skills
+    - Count leadership positions as integer
 
-            Requirements:
-            - Always output valid JSON.
-            - If information is missing, use an empty string "" for strings, 0 for integers/floats, and [] for lists.
-            - Do not add extra fields outside the schema.
-            - Dates should be in "YYYY-MM" format if available, otherwise "".
-            """
+
+    """
     return PROMPT_RESUME_FEATURES
 
 
