@@ -171,7 +171,19 @@ with tab1:
         st.write(features)
 
         # testing resume score prediction
-        resume_score = score_predict(features)
+
+        features_for_model ={
+            'total_experience_years': features.get('total_experience_years',0),
+            'skills_count' : len(features.get('skills',[])),
+            'certification_count': len(features.get('certifications',[])),
+            'project_count': len(features.get('projects',[])),
+            'has_research_work':features.get('has_research_work',0)
+        }
+
+        st.write(features_for_model)
+
+        
+        resume_score = score_predict(features_for_model)
         st.markdown(f"""
         <h4>Resume Quality Score<h4>
         <h2>{resume_score:.1f}/10</h2>

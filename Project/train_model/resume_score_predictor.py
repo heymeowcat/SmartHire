@@ -21,7 +21,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
             if col in cleaned_df.columns:
                 cleaned_df[col] = pd.to_numeric(cleaned_df[col], errors='coerce')
                 cleaned_df[col].fillna(cleaned_df[col].median(), inplace=True)
-        
+    
         if 'has_research_work' in cleaned_df.columns:
             cleaned_df['has_research_work'] = pd.to_numeric(cleaned_df['has_research_work'], errors='coerce')
             cleaned_df['has_research_work'].fillna(0, inplace=True)
@@ -30,14 +30,6 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
         if 'candidate_id' in cleaned_df.columns:
             cleaned_df = cleaned_df.drop_duplicates(subset=['candidate_id'], keep='first')
         
-        for col in ['total_experience_years', 'skills_count', 'certification_count', 'project_count']:
-            if col in cleaned_df.columns:
-                Q1 = cleaned_df[col].quantile(0.25)
-                Q3 = cleaned_df[col].quantile(0.75)
-                IQR = Q3 - Q1
-                lower_bound = Q1 - 1.5 * IQR
-                upper_bound = Q3 + 1.5 * IQR
-                cleaned_df = cleaned_df[(cleaned_df[col] >= lower_bound) & (cleaned_df[col] <= upper_bound)]
         
         for col in numeric_columns:
             if col in cleaned_df.columns:
