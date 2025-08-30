@@ -34,11 +34,11 @@ from train_model.experience_level_estimator import train_model,experience_level_
 # print(e_code)
 
 #DO NOT DELETE -  experience_leve_predictor Testing
-# train_model()
-# result=experience_level_predict(
-#     {
-#         "total_experience_years":6,
-#         "skills_list":"Selenium,HTML,Postman"
-#     }
-# )
-# print("Experience_level predictor result:",result)
+train_model()
+result=experience_level_predict(
+    {
+        "total_experience_years":6,
+        "skills_list":"Selenium,HTML,Postman"
+    }
+)
+print("Experience_level predictor result:",result)

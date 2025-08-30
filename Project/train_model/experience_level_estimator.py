@@ -2,7 +2,6 @@ import os
 import joblib
 import pandas as pd
 from  sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
@@ -10,7 +9,6 @@ from sklearn.compose import ColumnTransformer
 DATASET_PATH="Project/data/experience_level_training_dataset_backup.csv"
 CLEANED_DATASET_PATH="Project/output/cleaned_experience_level_training_dataset.csv"
 MODEL_PATH="Project/model//experience_level_model.pkl"
-
 
 def clean_data(df):
     feature_columns=['total_experience_years','skills_list','experience_level']
@@ -35,12 +33,16 @@ def train_model():
     pipeline =Pipeline(steps=[("preprocessor",preprocessor),
     ("classifier",RandomForestClassifier(n_estimators=100,random_state=42))
     ])
+
     pipeline.fit(X,Y)
+
     joblib.dump(pipeline,MODEL_PATH)
+
     print("Experience_level Model training completed and saved")
     
 
 def experience_level_predict(input_dict: dict):
+
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError("Trained Experience_level mdoel not found.Run train_model first")
 
@@ -48,6 +50,3 @@ def experience_level_predict(input_dict: dict):
     input_df = pd.DataFrame([input_dict])
     prediction = model.predict(input_df)[0]
     return prediction
-
-
-    pass
