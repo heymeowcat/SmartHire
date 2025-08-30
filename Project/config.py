@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 import os
 load_dotenv()
+import google.generativeai as genai
 
 GOOGLE_GEMINI_API = os.getenv('GEMINI_API_KEY')
 api_keys = [

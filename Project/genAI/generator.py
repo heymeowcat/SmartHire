@@ -14,11 +14,13 @@ model = get_gemini_model()
 def generate(prompt):
     return model.generate_content(prompt)
 
-def resume_features(prompt):
+def resume_features(prompt:str)-> dict:
 
-    response = generate(prompt)
 
     try:
+        response = generate(prompt)
+
+
         json_text = response.text.strip()
         json_text = re.sub(r'```json\n?', '', json_text)
         json_text = re.sub(r'```\n?', '', json_text)
