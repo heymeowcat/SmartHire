@@ -1,7 +1,11 @@
 import google.generativeai as genai
 import json
 
-model = genai.GenerativeModel("")
+from config import GOOGLE_GEMINI_API, GOOGLE_GEMINI_MODEL
+
+genai.configure(api_key=GOOGLE_GEMINI_API)
+
+model = genai.GenerativeModel(GOOGLE_GEMINI_MODEL)
 
 def generate(prompt):
     return model.generate_content(prompt)
