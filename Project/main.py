@@ -1,11 +1,13 @@
-from genAI.parser import extract_resume_features
-from genAI.qa_generator import generate_interview_questions
-from genAI.answer_evaluator import evaluate_interview_answer
-from utils.pdf_extractor import extract_text_from_pdf
-
+# from genAI.parser import extract_resume_features
+# from genAI.qa_generator import generate_interview_questions
+# from genAI.answer_evaluator import evaluate_interview_answer
+# from utils.pdf_extractor import extract_text_from_pdf
+#from genAI.answer_evaluator import similarity_search_score
 
 
 ### DO DOT DELETE - THIS IS FOR TESTING 
+
+
 # resume_text = extract_text_from_pdf('Project/data/resume/Software Developer/Aashik.pdf')
 
 # resume_features =  extract_resume_features(text=resume_text)
@@ -32,3 +34,13 @@ from utils.pdf_extractor import extract_text_from_pdf
 # )
 
 # print(e_code)
+
+# reference_answer = 'write a code to add 2 numbers and return a tuple in response'
+# student_answer= 'provide add 2 numbers and return a tuple in response'
+# score=  similarity_search_score(reference_answer=reference_answer, student_answer=student_answer)
+# print('score: ', score)
+
+
+from sentence_transformers import SentenceTranformer
+
+#print(sentence_transformers.SentenceTranformer)
