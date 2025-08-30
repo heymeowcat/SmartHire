@@ -1,11 +1,15 @@
 import streamlit as st
 import pandas as pd
 import os
+from datetime import datetime
+import json
 
 from utils.pdf_extractor import extract_text_from_pdf
 from genAI.parser import extract_resume_features
 from train_model.resume_score_predictor import score_predict, train_model as train_resume_model
 from train_model.experience_level_estimator import experience_level_predict, train_model as train_exp_model
+from genAI.qa_generator import generate_interview_questions
+from genAI.answer_evaluator import evaluate_interview_answer
 
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
@@ -86,8 +90,42 @@ resume_files = get_resume_files()
 job_descriptions = load_job_descriptions()
 
 
+
+def save_scoreboard_data(data):
+    os.makedirs('output', exist_ok=True)
+    
+    df = pd.DataFrame([data])
+    scoreboard_file = 'output/scoreboard.csv'
+    
+    if os.path.exists(scoreboard_file):
+        existing_df = pd.read_csv(scoreboard_file)
+        df = pd.concat([existing_df, df], ignore_index=True)
+    
+    df.to_csv(scoreboard_file, index=False)
+    
+    # Also save job-specific scoreboard
+    job_specific_file = f'output/{data["job_title"].replace(" ", "_").lower()}_scoreboard.csv'
+    job_df = df[df['job_title'] == data['job_title']]
+    job_df.to_csv(job_specific_file, index=False)
+
+
+def load_scoreboard_data():
+    try:
+        return pd.read_csv('output/scoreboard.csv')
+    except FileNotFoundError:
+        return pd.DataFrame()
+
+
 if 'resume_features' not in st.session_state:
     st.session_state.resume_features = None
+if 'interview_questions' not in st.session_state:
+    st.session_state.interview_questions = None
+if 'answers' not in st.session_state:
+    st.session_state.answers = {}
+if 'evaluations' not in st.session_state:
+    st.session_state.evaluations = {}
+if 'current_question_index' not in st.session_state:
+    st.session_state.current_question_index = 0
 if 'analysis_triggered' not in st.session_state:
     st.session_state.analysis_triggered = False
 
@@ -275,9 +313,152 @@ with tab1:
         st.success("Interview QA session initiated")
 
 
-# Tab 2
+# TAB 2
 with tab2:
     st.header("Interview QA Session")
+    
+    scoreboard_df = load_scoreboard_data()
+    
+    if not scoreboard_df.empty:
+        for index, row in scoreboard_df.iterrows():
+            candidate_name = row['candidate_name']
+            job_title = row['job_title']
+            
+            with st.expander(f"{candidate_name}_{job_title.replace(' ', '_')}"):
+                
+                col1, col2, col3 = st.columns(3)
+                
+                with col1:
+                    st.write(f"**Experience Level:** {row['experience_level']}")
+                    st.write(f"**Resume Score:** {row['resume_score']:.2f}")
+                
+                with col2:
+                    st.write(f"**Job Fit:** {row['job_fit']}")
+                    st.write(f"**Average QA Score:** {row['avg_qa_score']:.2f}")
+                
+                with col3:
+                    st.write(f"**Submission Time:** {row['timestamp']}")
+                
+
+                if row['individual_scores']:
+                    try:
+                        individual_scores = json.loads(row['individual_scores'])
+                        st.subheader("Question-wise Performance")
+                        
+                        for q_num, (q_id, score) in enumerate(individual_scores.items(), 1):
+                            st.write(f"**Q{q_num}:** {score}/10")
+                            
+                    except json.JSONDecodeError:
+                        st.write("Individual scores data not available")
+                
+
+                if row.get('job_fit_reason'):
+                    st.subheader("Job Fit Analysis")
+                    st.write(row['job_fit_reason'])
+    
+    else:
+        st.info("No completed interview sessions found. Complete an interview in the Resume & Fit tab first.")
+    
+    # Add current session section if there's an active interview
+    if st.session_state.resume_features and not st.session_state.interview_questions:
+        with st.spinner("Generating personalized questions..."):
+            try:
+                st.session_state.interview_questions = generate_interview_questions(
+                    st.session_state.resume_features,
+                    st.session_state.predictions['job_description'],
+                    st.session_state.predictions['job_fit']['reason'],
+                    st.session_state.predictions['experience_level'],
+                    st.session_state.predictions['resume_score'],
+                    st.session_state.resume_features['full_name'],
+                    st.session_state.predictions['job_title']
+                )
+                st.success("Questions generated successfully!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Error generating questions: {str(e)}")
+
+    # Current active interview session
+    elif st.session_state.interview_questions:
+        completed_count = len(st.session_state.evaluations)
+        progress = completed_count / 5
+        st.progress(progress, text=f"Progress: {completed_count}/5 questions completed")
+        
+        question_tabs = st.tabs([f"Q{i+1}" for i in range(5)])
+        
+        for i, (question_tab, question) in enumerate(zip(question_tabs, st.session_state.interview_questions)):
+            with question_tab:
+                st.write(f"**Q{i+1}: {question['question']}**")
+                
+        
+                answer_key = f"answer_{question['id']}"
+                answer = st.text_area(
+                    "Type your answer",
+                    height=150,
+                    key=answer_key,
+                )
+                
+            
+                if answer.strip():
+                    st.session_state.answers[question['id']] = answer
+                
+            
+                if answer.strip() and st.button(f"Submit Answer", key=f"submit_{question['id']}"):
+                    with st.spinner("Evaluating answer..."):
+                        try:
+                            evaluation = evaluate_interview_answer(
+                                question['id'],
+                                question['type'],
+                                question['question'],
+                                question['reference_answer'],
+                                answer
+                            )
+                            st.session_state.evaluations[question['id']] = evaluation
+                            st.success(f"Answer evaluated! Score: {evaluation['score']}/10")
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Evaluation error: {str(e)}")
+                
+                
+                if question['id'] in st.session_state.evaluations:
+                    eval_result = st.session_state.evaluations[question['id']]
+                    st.success(f"Score: {eval_result['score']}/10")
+                    st.write(f"Feedback: {eval_result['feedback']}")
+        
+        
+        all_evaluated = len(st.session_state.evaluations) == 5
+        if all_evaluated and st.button("Submit to Scoreboard", type="primary"):
+           
+            total_score = sum([eval_result['score'] for eval_result in st.session_state.evaluations.values()])
+            avg_score = total_score / 5
+            
+            scoreboard_data = {
+                'candidate_name': st.session_state.resume_features['full_name'],
+                'job_title': st.session_state.predictions['job_title'],
+                'experience_level': st.session_state.predictions['experience_level'],
+                'resume_score': st.session_state.predictions['resume_score'],
+                'job_fit': st.session_state.predictions['job_fit']['job_fit'],
+                'job_fit_reason': st.session_state.predictions['job_fit']['reason'],
+                'avg_qa_score': round(avg_score, 2),
+                'individual_scores': json.dumps({qid: eval_result['score'] for qid, eval_result in st.session_state.evaluations.items()}),
+                'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            }
+            
+            try:
+                save_scoreboard_data(scoreboard_data)
+                st.success("Results submitted successfully!")
+                
+                st.session_state.interview_questions = None
+                st.session_state.answers = {}
+                st.session_state.evaluations = {}
+                st.rerun()
+            except Exception as e:
+                st.error(f"Error submitting results: {str(e)}")
+    
+    elif st.session_state.resume_features:
+        st.info("Resume analysis completed. Click 'Generate Interview Questions' to start the interview session.")
+    else:
+        st.warning("Please analyze a resume first in the Resume & Fit tab.")
+    
 
 # Tab 3
 with tab3:
