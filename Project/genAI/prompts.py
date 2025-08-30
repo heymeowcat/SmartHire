@@ -123,10 +123,9 @@ def GET_PROMPT_CODE_EVALUATOR(
             - The score must be an integer.
 
             Output Format (strict JSON only, no explanations outside JSON):
-            {
-            "score": "<integer between 0-10>",
-            "feedback": "<detailed feedback on the student's code>"
-            }
+            "score": "between 0-10",
+            "feedback": "detailed feedback on the student code"
+            
 
             Now evaluate the following:
 
