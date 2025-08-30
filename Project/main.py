@@ -2,7 +2,7 @@ from genAI.parser import extract_resume_features
 from genAI.qa_generator import generate_interview_questions
 from genAI.answer_evaluator import evaluate_interview_answer
 from utils.pdf_extractor import extract_text_from_pdf
-
+from train_model.experience_level_estimator import train_model,experience_level_predict
 
 
 ### DO DOT DELETE - THIS IS FOR TESTING 
@@ -32,3 +32,13 @@ from utils.pdf_extractor import extract_text_from_pdf
 # )
 
 # print(e_code)
+
+#DO NOT DELETE -  experience_leve_predictor Testing
+# train_model()
+# result=experience_level_predict(
+#     {
+#         "total_experience_years":6,
+#         "skills_list":"Selenium,HTML,Postman"
+#     }
+# )
+# print("Experience_level predictor result:",result)
