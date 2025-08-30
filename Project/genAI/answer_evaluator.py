@@ -1,8 +1,7 @@
 from genAI.prompts import GET_PROMPT_CODE_EVALUATOR
 from genAI.generator import code_evaluation
 from transformers import SentenceTranformer, util
-
-# import SentenceTranformer, util
+from sentence_transformers import SentenceTransformer, util
 
 def evaluate_interview_answer(
     question_id:str,
@@ -21,24 +20,24 @@ def evaluate_interview_answer(
     return evaluation_result
 
 def evaluate_conceptual_answer(reference_answer:str, student_answer:str)->tuple:
+    
+    score = similarity_search_score(reference_answer=reference_answer, student_answer=student_answer)
+
     pass
 
 def similarity_search_score(reference_answer:str, student_answer:str)->float:
 
-    # model = SentenceTranformer('all-MiniLM-L6-V2')
-    
-    # input = [reference_answer,student_answer]
+    model = SentenceTransformer('all-MiniLM-L6-V2')
 
-    # print('input: ',input)
+    student_embed = model.encode(student_answer, convert_to_tensor=True)
+    reference_embed = model.encode(reference_answer, convert_to_tensor=True)
+ 
+    similarity =  util.cos_sim(student_embed, reference_embed)
 
-    # embeds = model.encode(input=True)
+    score = round(((similarity.item() + 1)/2) * 10,2)
 
-    # print('embeds: ',embeds)
+    return score
 
-    #similarity =  util.cos_sim(embeds[0],embeds[1])
-
-    return 0.0
-    return similarity
 
 def evaluate_coding_answer(
     question_text:str,

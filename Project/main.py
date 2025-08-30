@@ -41,6 +41,20 @@
 # print('score: ', score)
 
 
-from sentence_transformers import SentenceTranformer
+# from sentence_transformers import SentenceTransformer, util
 
-#print(sentence_transformers.SentenceTranformer)
+# model = SentenceTransformer('all-MiniLM-L6-V2')
+
+# reference_answer = 'write a code to add 2 numbers and return a tuple in response'
+# student_answer= 'provide add 2 numbers and return a tuple in response'
+
+# student_embed = model.encode(student_answer, convert_to_tensor=True)
+# reference_embed = model.encode(reference_answer, convert_to_tensor=True)
+ 
+# similarity =  util.cos_sim(student_embed, reference_embed)
+
+# score = ((similarity.item() + 1)/2) * 10
+
+# print(f'similarity: ', round(score,2))
+
+
