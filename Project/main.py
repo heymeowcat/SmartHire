@@ -80,6 +80,8 @@ job_descriptions = load_job_descriptions()
 
 if 'resume_features' not in st.session_state:
     st.session_state.resume_features = None
+if 'analysis_triggered' not in st.session_state:
+    st.session_state.analysis_triggered = False
 
 
 
@@ -100,96 +102,163 @@ with tab1:
             designations = list(set([r['designation'] for r in resume_files]))
             selected_designation = st.selectbox(
                 "Select Designation",
-                designations
+                [''] + designations,
+                key="designation_select"
             )
-
-            # filter resumes by designation
-            filtered_resumes = [r for r in resume_files if r['designation'] == selected_designation]
-            resume_options = [r['display_name'] for r in filtered_resumes]
-        
         else:
             st.error("No resume files found in 'data/resume' directory ")
             selected_designation = None
-            filtered_resumes =[]
-            resume_options =[]
 
     with col2:
-        if filtered_resumes:
+        if selected_designation and selected_designation !='':
+            filtered_resumes = [r for r in resume_files if r['designation'] ==selected_designation]
+            resume_options = [r['display_name'] for r in filtered_resumes]
+
             selected_resume_idx = st.selectbox(
                 "Select Resume",
-                range(len(resume_options)),
-                format_func=lambda x: resume_options[x]
+                range(-1, len(resume_options)),
+                format_func=lambda x: '' if x ==-1 else resume_options[x],
+                key="resume_select"
             )
-            selected_resume= filtered_resumes[selected_resume_idx]
+            selected_resume = filtered_resumes[selected_resume_idx] if selected_resume_idx >= 0 else None
         else:
             selected_resume = None
+            st.selectbox("Select Resume", [''], disabled=True)
 
     with col3:
         job_titles = job_descriptions['job_title'].tolist()
         selected_job_title = st.selectbox(
             "Select Job Role",
-            job_titles
+            ['']+job_titles,
+            key="job_select"
         )
-        selected_job = job_descriptions[job_descriptions['job_title'] == selected_job_title].iloc[0]
+        selected_job = job_descriptions[job_descriptions['job_title'] == selected_job_title].iloc[0] if selected_job_title != '' else None
 
-    #testing parser
-    if selected_resume:
-        analyze_col1, analyze_col2 = st.columns([2,3])
 
-        with analyze_col1:
-            if st.button("Analyze Resume", type="primary", use_container_width=True):
-                with st.spinner("Analyzing resume... Please wait."):
-                    try:
-                        resume_text = extract_text_from_pdf(selected_resume['path'])
+    if selected_designation and selected_designation != '' and selected_resume and selected_job_title and selected_job_title !='':
+        if not st.session_state.analysis_triggered:
+            st.session_state.analysis_triggered = True
 
-                        if resume_text:
-                            st.session_state.resume_features = extract_resume_features(resume_text)
-                            st.success("Resume text extracted successfully!")
-                            st.rerun()
-                        else:
-                            st.error("Could not extract text from PDF. Please check the file.")
-                    except Exception as e:
-                        st.error("Error analyzing resume: {str(e)}")
-                with analyze_col2:
-                    st.markdown("""
-                    <div class="info-card">
-                    <strong>Analysis includes:</strong><br>
-                    - Personal Information extraction<br>
-                    - Skills and experience assessment<br>
-                    - Job fit evaluation<br>
-                    - Interview readiness scoring
-                    </div>
-                    """, unsafe_allow_html=True)
+            with st.spinner("Analyzing resume..."):
+                try:
+                    resume_text = extract_text_from_pdf(selected_resume['path'])
 
-    # results
+                    if resume_text:
+                        st.session_state.resume_features = extract_resume_features(resume_text)
+                        st.success("Resume text extracted successfully!")
+                        st.rerun()
+                    else:
+                        st.error("Could not extract text from PDF. Please check the file.")
+                        st.session_state.analysis_triggered = False
+                except Exception as e:
+                    st.error("Error analyzing resume: {str(e)}")
+    else:
+        if selected_designation == '' or selected_job_title == '' or not selected_resume:
+            st.warning("Please select all three fields to proceed.")
+        st.session_state.analysis_triggered = False
+
+    
+
+
     if st.session_state.resume_features:
-        st.markdown("---")
-        st.subheader("Analysus Result")
+        with st.expander("Extracted Resume Features"):
+            features = st.session_state.resume_features
 
-        features = st.session_state.resume_features
-
-        st.write(features)
-
-        # testing resume score prediction
-
-        features_for_model ={
+            features_for_resume_model ={
             'total_experience_years': features.get('total_experience_years',0),
             'skills_count' : len(features.get('skills',[])),
             'certification_count': len(features.get('certifications',[])),
             'project_count': len(features.get('projects',[])),
             'has_research_work':features.get('has_research_work',0)
-        }
+            }
 
-        st.write(features_for_model)
 
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.subheader("Personal Information")
+                st.write(f"**Full Name:** {features.get('full_name', 'N/A')}")
+                st.write(f"**Email:** {features.get('email', 'N/A')}")
+                st.write(f"**Phone:** {features.get('phone', 'N/A')}")
+                
+                education = features.get('education',{})
+                if education and any(education.values()):
+                    st.write("**Education:**")
+                    if education.get('degree'):
+                        st.write(f"**Degree:** {education.get('degree', 'N/A')}")
+                    if education.get('major'):
+                        st.write(f"**Major:** {education.get('major', 'N/A')}")
+                    if education.get('university'):
+                        st.write(f"**University:** {education.get('university', 'N/A')}")
+                    if education.get('start_date'):
+                        st.write(f"**Start Date:** {education.get('start_date', 'N/A')}")
+                    if education.get('end_date'):
+                        st.write(f"**End Date:** {education.get('end_date', 'N/A')}")
+                    if education.get('grade'):
+                        st.write(f"**Grade:** {education.get('grade', 'N/A')}")
+                else:
+                    st.write("**Education:** N/A")
+                    
+
+                st.write(f"**Experience:** {features.get('total_experience_years', 0)}")
+                st.write(f"**Education Level:** {features.get('education_level', 'N/A')}")
+                st.write(f"**Leadership Experience:** {features.get('leadership_experience', 'N/A')}")
+                st.write(f"**Has Research Work:** {features.get('has_research_work', 'N/A')}")
+
+                if features.get('skills'):
+                    st.subheader("Skills")
+                    skills_text =", ".join(features['skills'])
+                    st.write(skills_text)
+            
+            with col2:
+                if features.get('projects'):
+                    st.subheader("Projects")
+                    for i, project in enumerate(features['projects'],1):
+                        st.write(f"{i}  {project}")
+                if features.get('certifications'):
+                    st.subheader("Certifications")
+                    for cert in features['certifications']:
+                        st.write(f"● {cert}")
+
+        st.markdown("### AI Evaluation Results")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            try:
+                predicted_experience = "Senior"
+                st.markdown("###### Experience Level")
+                st.markdown(f"## {predicted_experience}")
+            except Exception as e:
+                st.error(f"Error in experience prediction: {str(e)}")
+        with col2:
+            try:
+                resume_score = score_predict(features_for_resume_model)
+                st.markdown("###### Resume Score")
+                st.markdown(f"## {resume_score:.2f}")
+            except Exception as e:
+                st.error(f"Error in resume scoring: {str(e)}")
+        with col3:
+            try:
+                job_fit_result = "Fit"
+                st.markdown("###### Job Fit")
+                st.markdown(f"## {job_fit_result}")
+
+                st.session_state.predictions = {
+                    'experience_level': predicted_experience,
+                    'resume_score': resume_score,
+                    'job_fit': job_fit_result,
+                    'job_title': selected_job['job_title'],
+                    'job_description': selected_job['job_summary']
+                }
+
+            except Exception as e:
+                st.error(f"Error in job fit prediction: {str(e)}")
         
-        resume_score = score_predict(features_for_model)
-        st.markdown(f"""
-        <h4>Resume Quality Score<h4>
-        <h2>{resume_score:.1f}/10</h2>
-        """, unsafe_allow_html=True)
+        if 'predictions' in st.session_state:
+            st.markdown(f"**Reason for Fit:** {st.session_state.predictions['job_fit']}")
 
-
+        st.success("Interview QA session initiated")
 
 
 # Tab 2
