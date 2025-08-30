@@ -1,4 +1,4 @@
-from genAI.prompts import GET_PROMPT_CODE_EVALUATOR
+from genAI.prompts import GET_PROMPT_CODE_EVALUATOR, GET_PROMPT_CONCEPTUAL_FEEDBACK
 from genAI.generator import code_evaluation
 from transformers import SentenceTranformer, util
 from sentence_transformers import SentenceTransformer, util
@@ -16,12 +16,26 @@ def evaluate_interview_answer(
             question_text=question_text,
             reference_answer=reference_answer,
             student_answer=student_answer)
+    else: # question_type == 'concept':
+        evaluation_result = evaluate_conceptual_answer(
+            question_text=question_text,
+            reference_answer=reference_answer,
+            student_answer=student_answer)
 
     return evaluation_result
 
 def evaluate_conceptual_answer(reference_answer:str, student_answer:str)->tuple:
     
     score = similarity_search_score(reference_answer=reference_answer, student_answer=student_answer)
+
+    prompt = GET_PROMPT_CONCEPTUAL_FEEDBACK(
+                question_text=question_text,
+                reference_answer=reference_answer,
+                student_answer=student_answer)
+
+    response = concept_evaluation(prompt=prompt)
+
+    return response
 
     pass
 
