@@ -92,13 +92,6 @@ job_descriptions = load_job_descriptions()
 
 
 
-def load_scoreboard_data():
-    try:
-        return pd.read_csv('output/scoreboard.csv')
-    except FileNotFoundError:
-        return pd.DataFrame()
-
-
 if 'resume_features' not in st.session_state:
     st.session_state.resume_features = None
 if 'interview_questions' not in st.session_state:
@@ -396,8 +389,6 @@ with tab2:
 
         
         if session_exists:
-            st.info(f"Existing QA session found for {candidate_name} - {job_title}")
-
             st.session_state.interview_questions = existing_record.get('questions',[])
             st.session_state.answers = existing_record.get('answers',[])
             st.session_state.evaluations = existing_record.get('evaluations',[])
@@ -561,3 +552,53 @@ with tab2:
 # Tab 3
 with tab3:
     st.header("Scoreboard Summary")
+
+    def load_all_scoreboard_data():
+        try:
+            scoreboard_dir = 'output/scoreboard'
+            all_data =[]
+
+            if os.path.exists(scoreboard_dir):
+                for filename in os.listdir(scoreboard_dir):
+                    if filename.endswith('_scoreboard.csv'):
+                        filepath = os.path.join(scoreboard_dir, filename)
+                        df = pd.read_csv(filepath)
+
+                        all_data.append(df)
+
+                    if all_data:
+                        combined_df = pd.concat(all_data, ignore_index=True);
+                        return combined_df
+                return pd.DataFrame()
+
+        except Exception as e:
+            st.error(f"Error loading scoreboard data: {str(e)}")
+            return pd.DataFrame()
+
+    scoreboard_df = load_all_scoreboard_data()
+
+    if not scoreboard_df.empty:
+        st.success(f"Found {len(scoreboard_df)} candidate records")
+
+        job_titles = list(scoreboard_df['job_title'].unique())
+        selected_job_title = st.selectbox("Select a Job Role", job_titles)
+
+        filtered_df = scoreboard_df[scoreboard_df['job_title']== selected_job_title].copy()
+        # do accending descending later if needed here
+        
+
+        display_df = filtered_df[['candidate_name', 'job_title', 'experience_level', 'resume_score', 'avg_qa_score', 'job_fit_reason']]
+        display_df['resume_score'] = display_df['resume_score'].round(2)
+        display_df['avg_qa_score'] = display_df['avg_qa_score'].round(2)
+
+
+        display_df.columns =['Candidate', 'Job Role', 'Experience Level', 'Resume Score', 'Average QA Score', 'Job Fit Reason']
+
+
+
+        st.table(display_df)
+        
+        
+
+
+
