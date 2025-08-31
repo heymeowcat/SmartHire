@@ -104,7 +104,7 @@ def save_scoreboard_data(data):
     df.to_csv(scoreboard_file, index=False)
     
     # Also save job-specific scoreboard
-    job_specific_file = f'output/{data["job_title"].replace(" ", "_").lower()}_scoreboard.csv'
+    job_specific_file = f'output/scoreboard/{data["job_title"].replace(" ", "_").lower()}_scoreboard.csv'
     job_df = df[df['job_title'] == data['job_title']]
     job_df.to_csv(job_specific_file, index=False)
 
@@ -358,7 +358,6 @@ with tab2:
         else:
             # generate new questions if not exists
             if st.session_state.interview_questions is None:
-                st.subheader("Generate Personalized Interview Questions")
                 
                 with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
                     try:
@@ -418,10 +417,9 @@ with tab2:
                             disabled=session_data.get('completed', False)
                         )
                     
-                    submit_col, score_col = st.columns([1, 3])
                     
-                    with submit_col:
-                        if not session_data.get('completed', False):
+                    
+                    if not session_data.get('completed', False):
                             if st.button(f"Submit Answer", key=f"submit_{session_key}_{question['id']}"):
                                 if answer.strip():
                                     with st.spinner("AI is evaluating your answer..."):
@@ -444,22 +442,22 @@ with tab2:
                                 else:
                                     st.warning("Please provide an answer before submitting.")
                     
-                    with score_col:
-                        if question['id'] in evaluations:
-                            eval_result = evaluations[question['id']]
+                    
+                    if question['id'] in evaluations:
+                        eval_result = evaluations[question['id']]
 
-                            try:
-                                if eval_result and isinstance(eval_result, dict):
-                                    score = eval_result.get('score',0)
-                                    feedback = eval_result.get('feedback','No feedback available')
+                        try:
+                            if eval_result and isinstance(eval_result, dict):
+                                score = eval_result.get('score',0)
+                                feedback = eval_result.get('feedback','No feedback available')
 
-                                    st.write('**Score:**')
-                                    st.badge(f"{score}/10", type="secondary")
-                                    st.write(f"**Feedback:** {feedback}")
-                                else:
-                                    st.warning("Evaluation result is invalid")
-                            except Exception as e:
-                                st.error(f"Error displaying evaluation: {str(e)}")
+                                st.write('**Score:**')
+                                st.badge(f"{score}/10", color="green")
+                                st.write(f"**Feedback:** {feedback}")
+                            else:
+                                st.warning("Evaluation result is invalid")
+                        except Exception as e:
+                            st.error(f"Error displaying evaluation: {str(e)}")
 
             
                 all_questions_completed = len(evaluations) == 5
