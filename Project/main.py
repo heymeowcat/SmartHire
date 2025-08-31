@@ -336,9 +336,9 @@ with tab2:
     def load_all_records():
         try:
             record_dir = 'output/records'
-            if os.path.exists(record_dir):
+            if not os.path.exists(record_dir): 
                 return {}
-
+                
             records = {}
             for filename in os.listdir(record_dir):
                 if filename.endswith('.json'):
@@ -347,9 +347,7 @@ with tab2:
                         session_id = filename.replace('.json','')
                         records[session_id] = json.load(f)
             return records
-
         except:
-            print(f"Error loading records: {str(e)}")
             return {}
 
 
