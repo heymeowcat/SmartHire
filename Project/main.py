@@ -292,9 +292,12 @@ with tab1:
                 st.error(f"Error in resume scoring: {str(e)}")
         with col3:
             try:
-                job_fit_result = "-"
+                job_fit_result = {
+                    'job_fit':'Fit',
+                    'reason': 'Candidate has relevant experience and skills'
+                }
                 st.markdown("###### Job Fit")
-                st.markdown(f"## {job_fit_result}")
+                st.markdown(f"## {job_fit_result.get('job_fit')}")
 
                 st.session_state.predictions = {
                     'experience_level': predicted_experience,
@@ -308,7 +311,7 @@ with tab1:
                 st.error(f"Error in job fit prediction: {str(e)}")
         
         if 'predictions' in st.session_state:
-            st.markdown(f"**Reason for Fit:** {st.session_state.predictions['job_fit']}")
+            st.markdown(f"**Reason for Fit:** {st.session_state.predictions['job_fit']['reason']}")
 
         st.success("Interview QA session initiated")
 
