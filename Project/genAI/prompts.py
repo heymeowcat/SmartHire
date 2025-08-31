@@ -222,3 +222,36 @@ def GET_PROMPT_CODE_EVALUATOR(
     """
 
     return PROMPT_V2
+
+
+def GET_PROMPT_CONCEPTUAL_FEEDBACK(
+        question_text:str,
+        reference_answer:str,
+        student_answer:str
+):
+
+     PROMPT = f'''
+            
+            You are a programming evaluator. 
+
+            You will compare a student's answer by comparing with a reference solution and evaluate it.
+
+            Question: {question_text}
+
+            Evaluation Criteria:
+            1. Conceptual Answer
+            2. Summarize quality of students answer
+            
+            "feedback": "detailed feedback on the student code"
+            
+            Now evaluate the following:
+
+            Reference Solution:
+            {reference_answer}
+
+            Student's Code:
+            {student_answer}
+
+     '''
+
+     return PROMPT
