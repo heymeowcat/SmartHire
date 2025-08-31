@@ -305,7 +305,7 @@ with tab2:
     
     def load_user_record(candidate_name, job_title):
         try:
-            record_dir = 'outputs/records'
+            record_dir = 'output/records'
             filename = f"{candidate_name}_{job_title}.json".replace(" ","_")
             filepath = os.path.join(record_dir, filename)
 
@@ -339,9 +339,7 @@ with tab2:
             if os.path.exists(record_dir):
                 return {}
 
-                
             records = {}
-
             for filename in os.listdir(record_dir):
                 if filename.endswith('.json'):
                     filepath = os.path.join(record_dir, filename)
@@ -351,7 +349,7 @@ with tab2:
             return records
 
         except:
-            
+            print(f"Error loading records: {str(e)}")
             return {}
 
 
@@ -397,10 +395,16 @@ with tab2:
         existing_record = load_user_record(candidate_name,job_title)
         session_exists = existing_record is not None
         
-    
+
         
         if session_exists:
             st.info(f"Existing QA session found for {candidate_name} - {job_title}")
+
+            st.session_state.interview_questions = existing_record.get('questions',[])
+            st.session_state.answers = existing_record.get('answers',[])
+            st.session_state.evaluations = existing_record.get('evaluations',[])
+
+            
         else:
             # generate new questions if not exists
             if st.session_state.interview_questions is None:
