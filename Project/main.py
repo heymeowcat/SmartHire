@@ -320,126 +320,178 @@ with tab1:
 with tab2:
     st.header("Interview QA Session")
     
+    def load_qa_sessions():
+        try:
+            if os.path.exists('output/qa_sessions.json'):
+                with open('output/qa_sessions.json', 'r') as f:
+                    return json.load(f)
+            return {}
+        except:
+            return {}
+    
+    def save_qa_session(session_id, session_data):
+        os.makedirs('output', exist_ok=True)
+        qa_sessions = load_qa_sessions()
+        qa_sessions[session_id] = session_data
+        
+        with open('output/qa_sessions.json', 'w') as f:
+            json.dump(qa_sessions, f, indent=2)
+    
+    def get_session_id(candidate_name, job_title):
+        return f"{candidate_name}_{job_title}".replace(" ", "_")
+    
+    qa_sessions = load_qa_sessions()
+    
     if not st.session_state.resume_features:
         st.warning("Resume Analysis Required")
         st.write("Please analyze a resume in the 'Resume Analysis & Job Fit' tab before starting the interview session.")
     else:
-        if st.session_state.interview_questions is None:
-            st.subheader("Generate Personalized Interview Questions")
-            
-            if st.button("Generate Interview Questions", type="primary"):
-                with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
-                    try:
-                        st.session_state.interview_questions = generate_interview_questions(
-                            st.session_state.resume_features,
-                            st.session_state.predictions['job_description'],
-                            st.session_state.predictions['job_fit']['reason'],
-                            st.session_state.predictions['experience_level'],
-                            st.session_state.predictions['resume_score'],
-                            st.session_state.resume_features['full_name'],
-                            st.session_state.predictions['job_title']
-                        )
-                        st.success("Questions generated successfully!")
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Error generating questions: {str(e)}")
+        candidate_name = st.session_state.resume_features['full_name']
+        job_title = st.session_state.predictions['job_title']
+        session_id = get_session_id(candidate_name, job_title)
         
-        if st.session_state.interview_questions:
-            st.subheader(f"Interview Questions for {st.session_state.resume_features.get('full_name', 'Candidate')}")
-            
-            completed_count = len(st.session_state.evaluations)
-            progress = completed_count / 5
-            st.progress(progress, text=f"Progress: {completed_count}/5 questions completed")
-            
-            question_tabs = st.tabs([f"Q{i+1}" for i in range(5)])
-            
-            for i, (question_tab, question) in enumerate(zip(question_tabs, st.session_state.interview_questions)):
-                with question_tab:
-                    st.markdown(f"**Question {i+1}: {question['type'].title()} Question**")
-                    st.write(question['question'])
+        # check if session already exists
+        session_exists = session_id in qa_sessions
+        
+        if session_exists:
+            st.info(f"Existing QA session found for {candidate_name} - {job_title}")
+        else:
+            # generate new questions if not exists
+            if st.session_state.interview_questions is None:
+                st.subheader("Generate Personalized Interview Questions")
+                
+                if st.button("Generate Interview Questions", type="primary"):
+                    with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
+                        try:
+                            st.session_state.interview_questions = generate_interview_questions(
+                                st.session_state.resume_features,
+                                st.session_state.predictions['job_description'],
+                                st.session_state.predictions['job_fit']['reason'],
+                                st.session_state.predictions['experience_level'],
+                                st.session_state.predictions['resume_score'],
+                                candidate_name,
+                                job_title
+                            )
+                            
+                            # Initialize new session
+                            session_data = {
+                                'candidate_name': candidate_name,
+                                'job_title': job_title,
+                                'questions': st.session_state.interview_questions,
+                                'answers': {},
+                                'evaluations': {},
+                                'completed': False,
+                                'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                            }
+                            save_qa_session(session_id, session_data)
+                            st.success("Questions generated successfully!")
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Error generating questions: {str(e)}")
+        
+        for session_key, session_data in qa_sessions.items():
+            with st.expander(f"{session_data['candidate_name']} - {session_data['job_title']}", 
+                           expanded=(session_key == session_id and not session_data.get('completed', False))):
+                
+                questions = session_data['questions']
+                answers = session_data.get('answers', {})
+                evaluations = session_data.get('evaluations', {})
+                
+                for i, question in enumerate(questions):
+                    st.markdown(f"**Q{i+1}: {question['question']}**")
                     
-                    answer_key = f"answer_{question['id']}"
+                    answer_key = f"answer_{session_key}_{question['id']}"
                     
                     if question['type'] == 'code':
                         answer = st.text_area(
-                            "Your Code Solution:",
+                            "Type your answer:",
+                            value=answers.get(question['id'], ''),
                             height=200,
                             key=answer_key,
+                            disabled=session_data.get('completed', False)
                         )
                     else:
                         answer = st.text_area(
-                            "Your Answer:",
+                            "Type your answer:",
+                            value=answers.get(question['id'], ''),
                             height=150,
                             key=answer_key,
+                            disabled=session_data.get('completed', False)
                         )
-                
-                    if answer.strip():
-                        st.session_state.answers[question['id']] = answer
                     
-                    eval_col1, eval_col2 = st.columns([1, 3])
+                    submit_col, score_col = st.columns([1, 3])
                     
-                    with eval_col1:
-             
-                        if answer.strip() and st.button(f"Evaluate Answer", key=f"eval_{question['id']}"):
-                            with st.spinner("AI is evaluating your answer..."):
-                                try:
-                                    evaluation = evaluate_interview_answer(
-                                        question['id'],
-                                        question['type'],
-                                        question['question'],
-                                        question['reference_answer'],
-                                        answer
-                                    )
-                                    st.session_state.evaluations[question['id']] = evaluation
-                                    st.rerun()
-                                except Exception as e:
-                                    st.error(f"Evaluation error: {str(e)}")
+                    with submit_col:
+                        if not session_data.get('completed', False):
+                            if st.button(f"Submit Answer", key=f"submit_{session_key}_{question['id']}"):
+                                if answer.strip():
+                                    with st.spinner("AI is evaluating your answer..."):
+                                        try:
+                                            evaluation = evaluate_interview_answer(
+                                                question['id'],
+                                                question['type'],
+                                                question['question'],
+                                                question['reference_answer'],
+                                                answer
+                                            )
+                                            
+                                            qa_sessions[session_key]['answers'][question['id']] = answer
+                                            qa_sessions[session_key]['evaluations'][question['id']] = evaluation
+                                            save_qa_session(session_key, qa_sessions[session_key])
+                                            
+                                            st.rerun()
+                                        except Exception as e:
+                                            st.error(f"Evaluation error: {str(e)}")
+                                else:
+                                    st.warning("Please provide an answer before submitting.")
                     
-                    with eval_col2:
-                        if question['id'] in st.session_state.evaluations:
-                            eval_result = st.session_state.evaluations[question['id']]
-                            
+                    with score_col:
+                        if question['id'] in evaluations:
+                            eval_result = evaluations[question['id']]
                             st.success(f"**Score: {eval_result['score']}/10**")
-                            st.write(f"**Detailed Feedback:**")
-                            st.write(eval_result['feedback'])
+                            st.write(f"**Feedback:** {eval_result['feedback']}")
+                    
+                    st.markdown("---")
+                
             
-            st.markdown("---")
-            all_answered = len(st.session_state.answers) == 5
-            all_evaluated = len(st.session_state.evaluations) == 5
-            
-            col1, col2 = st.columns(2)
-            
-            with col1:
-                if not all_answered:
-                    st.warning(f"Please answer all questions ({len(st.session_state.answers)}/5 completed)")
-                elif not all_evaluated:
-                    st.warning(f"Please evaluate all answers ({len(st.session_state.evaluations)}/5 evaluated)")
-            
-            with col2:
-                if all_evaluated:
-                    if st.button("Submit to Scoreboard", type="primary"):
-                        total_score = sum([eval_result['score'] for eval_result in st.session_state.evaluations.values()])
+                all_questions_completed = len(evaluations) == 5
+                
+                if all_questions_completed and not session_data.get('completed', False):
+                    if st.button(f"Complete QA Session", key=f"complete_{session_key}", type="primary"):
+                     
+                        total_score = sum([eval_result['score'] for eval_result in evaluations.values()])
                         avg_score = total_score / 5
                         
                         scoreboard_data = {
-                            'candidate_name': st.session_state.resume_features['full_name'],
-                            'job_title': st.session_state.predictions['job_title'],
-                            'experience_level': st.session_state.predictions['experience_level'],
-                            'resume_score': st.session_state.predictions['resume_score'],
-                            'job_fit': st.session_state.predictions['job_fit']['job_fit'],
-                            'job_fit_reason': st.session_state.predictions['job_fit']['reason'],
+                            'candidate_name': session_data['candidate_name'],
+                            'job_title': session_data['job_title'],
+                            'experience_level': st.session_state.predictions['experience_level'] if session_key == session_id else 'N/A',
+                            'resume_score': st.session_state.predictions['resume_score'] if session_key == session_id else 0,
+                            'job_fit': st.session_state.predictions['job_fit']['job_fit'] if session_key == session_id else 'N/A',
+                            'job_fit_reason': st.session_state.predictions['job_fit']['reason'] if session_key == session_id else 'N/A',
                             'avg_qa_score': round(avg_score, 2),
-                            'individual_scores': json.dumps({qid: eval_result['score'] for qid, eval_result in st.session_state.evaluations.items()}),
-                            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                            'individual_scores': json.dumps({qid: eval_result['score'] for qid, eval_result in evaluations.items()}),
+                            'timestamp': session_data['timestamp']
                         }
                         
                         try:
                             save_scoreboard_data(scoreboard_data)
-                            st.success("Results submitted to scoreboard successfully!")
+                            
+                            qa_sessions[session_key]['completed'] = True
+                            qa_sessions[session_key]['scoreboard_submitted'] = True
+                            save_qa_session(session_key, qa_sessions[session_key])
+                            
+                            st.success("Scoreboard updated!")
+                            st.rerun()
                             
                         except Exception as e:
                             st.error(f"Error submitting to scoreboard: {str(e)}")
-
+                
+                elif session_data.get('completed', False):
+                    st.success("QA Session Completed - Results submitted to scoreboard")
+                else:
+                    unanswered_count = 5 - len(evaluations)
+                    st.warning(f"Complete all questions to finish the session. {unanswered_count} question(s) remaining.")
 
 # Tab 3
 with tab3:
