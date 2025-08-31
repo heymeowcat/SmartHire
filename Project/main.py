@@ -360,35 +360,34 @@ with tab2:
             if st.session_state.interview_questions is None:
                 st.subheader("Generate Personalized Interview Questions")
                 
-                if st.button("Generate Interview Questions", type="primary"):
-                    with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
-                        try:
-                            st.session_state.interview_questions = generate_interview_questions(
-                                st.session_state.resume_features,
-                                st.session_state.predictions['job_description'],
-                                st.session_state.predictions['job_fit']['reason'],
-                                st.session_state.predictions['experience_level'],
-                                st.session_state.predictions['resume_score'],
-                                candidate_name,
-                                job_title
-                            )
-                            
-                            # Initialize new session
-                            session_data = {
-                                'candidate_name': candidate_name,
-                                'job_title': job_title,
-                                'questions': st.session_state.interview_questions,
-                                'answers': {},
-                                'evaluations': {},
-                                'completed': False,
-                                'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                            }
-                            save_qa_session(session_id, session_data)
-                            st.success("Questions generated successfully!")
-                            st.rerun()
-                        except Exception as e:
-                            st.error(f"Error generating questions: {str(e)}")
-        
+                with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
+                    try:
+                        st.session_state.interview_questions = generate_interview_questions(
+                            st.session_state.resume_features,
+                            st.session_state.predictions['job_description'],
+                            st.session_state.predictions['job_fit']['reason'],
+                            st.session_state.predictions['experience_level'],
+                            st.session_state.predictions['resume_score'],
+                            candidate_name,
+                            job_title
+                        )
+                        
+                        # Initialize new session
+                        session_data = {
+                            'candidate_name': candidate_name,
+                            'job_title': job_title,
+                            'questions': st.session_state.interview_questions,
+                            'answers': {},
+                            'evaluations': {},
+                            'completed': False,
+                            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                        }
+                        save_qa_session(session_id, session_data)
+                        st.success("Questions generated successfully!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error generating questions: {str(e)}")
+    
         for session_key, session_data in qa_sessions.items():
             with st.expander(f"{session_data['candidate_name']} - {session_data['job_title']}", 
                            expanded=(session_key == session_id and not session_data.get('completed', False))):

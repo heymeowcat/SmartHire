@@ -9,24 +9,29 @@ def evaluate_interview_answer(
     reference_answer:str,
     student_answer:str
 ):
-    evaluation_result = ()
+    try:
+        if question_type == 'code':
+            evaluation_result = evaluate_coding_answer(
+                question_text=question_text,
+                reference_answer=reference_answer,
+                student_answer=student_answer)
+        elif question_type == 'concept':
+            evaluation_result = evaluate_conceptual_answer(
+                question_text=question_text,
+                reference_answer=reference_answer,
+                student_answer=student_answer)
 
-    if question_type == 'code':
-        evaluation_result = evaluate_coding_answer(
-            question_text=question_text,
-            reference_answer=reference_answer,
-            student_answer=student_answer)
-    elif question_type == 'concept':
-        evaluation_result = evaluate_conceptual_answer(
-            question_text=question_text,
-            reference_answer=reference_answer,
-            student_answer=student_answer)
-
-    return {
-        'question_id': question_id,
-        'score':evaluation_result[0],
-        'feedback': evaluation_result[1]
-    }
+        return {
+            'question_id': question_id,
+            'score':evaluation_result[0],
+            'feedback': evaluation_result[1]
+        }
+    except Exception as e:
+        print(f"Error in evaluate_interview_answer: {str(e)}")
+        return {
+            'score': 0.0,
+            'feedback': f'Evaluation failed: {str(e)}'
+        }
 
 def evaluate_conceptual_answer(question_text:str,reference_answer:str, student_answer:str)->tuple:
     
