@@ -78,22 +78,61 @@ def resume_features(prompt:str)-> dict:
         }
 
 def interview_questions(prompt):
-    response = generate(prompt)
-
-    response_text = response.candidates[0].content.parts[0].text
-
-    if response_text.startswith("```json"):
-        response_text = response_text.strip("```").replace("json", "", 1).strip()
-
     try:
-        data = json.loads(response_text)
+        response = generate(prompt)
+
+        json_text = response.text.strip()
+        json_text = re.sub(r'```json\n?', '', json_text)
+        json_text = re.sub(r'```\n?', '', json_text)
+
+        json_text = json_text.replace('```json', '').replace('```', '')
+
+        questions = json.loads(json_text)
+
+        if len(questions) != 5:
+            questions = questions[:5] if len(questions) > 5 else questions
+            
+        for i, q in enumerate(questions):
+            q['id'] = f"Q{i+1}"
+            if q.get('type') not in ['concept', 'code']:
+                q['type'] = 'concept' if i < 3 else 'code'
+                
+        return questions
+
+
     except json.JSONDecodeError as e:
         print("Error parsing JSON:", e)
-        data = None
+        questions = None
+        
+    except Exception as e:
+        print(f"Error generating questions: {str(e)}")
+
+    return questions
+
+def code_evaluation(prompt):
+    
+    try:
+        response = generate(prompt)
+
+        response_text = response.text.strip()
+        
+        if response_text.startswith('```json'):
+            response_text = response_text.replace('```json', '').replace('```', '').strip()
+        elif response_text.startswith('```'):
+            response_text = response_text.replace('```', '').strip()
+        
+        data = json.loads(response_text)
+        
+    except json.JSONDecodeError as e:
+        print(f"Error parsing JSON response: {str(e)}")
+        return 5.0, "Unable to parse evaluation response"
+    except Exception as e:
+        print(f"Error evaluating coding answer: {str(e)}")
+        return 5.0, "Unable to evaluate code properly"
 
     return data
 
-def code_evaluation(prompt):
+def concept_evaluation(prompt):
     
     response = generate(prompt)
 
@@ -102,11 +141,5 @@ def code_evaluation(prompt):
     if response_text.startswith("```json"):
         response_text = response_text.strip("```").replace("json", "", 1).strip()
 
-    try:
-        data = json.loads(response_text)
-    except json.JSONDecodeError as e:
-        print("Error parsing JSON:", e)
-        data = None
-
-    return data
+    return response_text
     

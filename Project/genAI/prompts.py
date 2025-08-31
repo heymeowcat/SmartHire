@@ -118,8 +118,51 @@ def GET_PROMPT_QA(resume_features,job_description,job_fit_reason,experience_leve
         {sample_json_dump}
 
         '''
+    
 
-    return PROMPT_QA
+    PROMPT_QA_V2 = f"""
+    Generate interview questions for:
+    
+    Candidate: {student_name}
+    Job Title: {job_title}
+    Experience Level: {experience_level}
+    Resume Score: {resume_score}/10
+    Job Fit: {job_fit_reason}
+    
+    Candidate Details:
+    - Skills: {resume_features.get('skills', [])}
+    - Experience: {resume_features.get('total_experience_years', 0)} years
+    - Projects: {resume_features.get('projects', [])}
+    
+    Job Description: {job_description}
+    
+    Generate exactly 5 questions:
+    - 3 Conceptual questions (theory, explanations)
+    - 2 Coding questions (programming problems)
+    
+    Adjust difficulty based on experience level and resume score.
+    If resume score is low or job fit has gaps, focus on fundamentals.
+    
+    Return JSON array:
+    [
+        {{
+            "id": "Q1",
+            "type": "concept",
+            "question": "conceptual question text",
+            "reference_answer": "detailed reference answer"
+        }},
+        {{
+            "id": "Q2", 
+            "type": "code",
+            "question": "coding problem statement",
+            "reference_answer": "working code solution with explanation"
+        }}
+    ]
+    
+    Ensure questions are relevant to job requirements and candidate's background.
+    """
+
+    return PROMPT_QA_V2
 
 def GET_PROMPT_CODE_EVALUATOR(
         question_text:str,
@@ -127,7 +170,7 @@ def GET_PROMPT_CODE_EVALUATOR(
         student_answer:str
 ):
 
-     PROMPT = f'''
+    PROMPT = f'''
             
             You are a programming evaluator. 
             You will compare a student's code with a reference solution and evaluate it.
@@ -148,6 +191,60 @@ def GET_PROMPT_CODE_EVALUATOR(
             "feedback": "detailed feedback on the student code"
             
 
+            Now evaluate the following:
+
+            Reference Solution:
+            {reference_answer}
+
+            Student's Code:
+            {student_answer}
+
+     '''
+
+    PROMPT_V2 = f"""
+    Evaluate this coding answer and return your response as valid JSON:
+
+    Question: {question_text}
+    Reference Solution: {reference_answer}
+    Student Solution: {student_answer}
+
+    Evaluate based on:
+    1. Correctness of logic and approach
+    2. Code syntax and structure  
+    3. Completeness of solution
+    4. Efficiency considerations
+
+    Return evaluation as valid JSON in this exact format:
+    {{
+        "score": <number between 0-10>,
+        "feedback": "<detailed feedback on code quality, correctness, and improvements>"
+    }}
+    """
+
+    return PROMPT_V2
+
+
+def GET_PROMPT_CONCEPTUAL_FEEDBACK(
+        question_text:str,
+        reference_answer:str,
+        student_answer:str
+):
+
+    # change this prompt later
+     PROMPT = f'''
+            
+            You are a programming evaluator. 
+
+            You will compare a student's answer by comparing with a reference solution and evaluate it.
+
+            Question: {question_text}
+
+            Evaluation Criteria:
+            1. Conceptual Answer
+            2. Summarize quality of students answer
+            
+            "feedback": "detailed feedback on the student code"
+            
             Now evaluate the following:
 
             Reference Solution:
