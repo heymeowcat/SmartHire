@@ -137,3 +137,16 @@ def code_evaluation(prompt):
         print(f"Error evaluating coding answer: {str(e)}")
         return 5.0, "Unable to evaluate code properly"
 
+    return data
+
+def concept_evaluation(prompt):
+    
+    response = generate(prompt)
+
+    response_text = response.candidates[0].content.parts[0].text
+
+    if response_text.startswith("```json"):
+        response_text = response_text.strip("```").replace("json", "", 1).strip()
+
+    return response_text
+    
