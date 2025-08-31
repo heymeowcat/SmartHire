@@ -1,6 +1,5 @@
 from genAI.prompts import GET_PROMPT_CODE_EVALUATOR, GET_PROMPT_CONCEPTUAL_FEEDBACK
-from genAI.generator import code_evaluation
-from transformers import SentenceTranformer, util
+from genAI.generator import code_evaluation, concept_evaluation
 from sentence_transformers import SentenceTransformer, util
 
 def evaluate_interview_answer(
@@ -10,21 +9,26 @@ def evaluate_interview_answer(
     reference_answer:str,
     student_answer:str
 ):
-    evaluation_result = None
+    evaluation_result = ()
+
     if question_type == 'code':
         evaluation_result = evaluate_coding_answer(
             question_text=question_text,
             reference_answer=reference_answer,
             student_answer=student_answer)
-    else: # question_type == 'concept':
+    elif question_type == 'concept':
         evaluation_result = evaluate_conceptual_answer(
             question_text=question_text,
             reference_answer=reference_answer,
             student_answer=student_answer)
 
-    return evaluation_result
+    return {
+        'question_id': question_id,
+        'score':evaluation_result[0],
+        'feedback': evaluation_result[1]
+    }
 
-def evaluate_conceptual_answer(reference_answer:str, student_answer:str)->tuple:
+def evaluate_conceptual_answer(question_text:str,reference_answer:str, student_answer:str)->tuple:
     
     score = similarity_search_score(reference_answer=reference_answer, student_answer=student_answer)
 
@@ -35,9 +39,7 @@ def evaluate_conceptual_answer(reference_answer:str, student_answer:str)->tuple:
 
     response = concept_evaluation(prompt=prompt)
 
-    return response
-
-    pass
+    return (score, response)
 
 def similarity_search_score(reference_answer:str, student_answer:str)->float:
 
@@ -66,7 +68,7 @@ def evaluate_coding_answer(
 
     response = code_evaluation(prompt=prompt)
 
-    return response
+    return (float(response['score']), response['feedback'])
 
     
 

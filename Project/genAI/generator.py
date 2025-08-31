@@ -69,11 +69,5 @@ def concept_evaluation(prompt):
     if response_text.startswith("```json"):
         response_text = response_text.strip("```").replace("json", "", 1).strip()
 
-    try:
-        data = json.loads(response_text)
-    except json.JSONDecodeError as e:
-        print("Error parsing JSON:", e)
-        data = None
-
-    return data
+    return response_text
     

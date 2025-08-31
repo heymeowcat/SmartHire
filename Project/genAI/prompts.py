@@ -150,22 +150,20 @@ def GET_PROMPT_CONCEPTUAL_FEEDBACK(
             
             You are a programming evaluator. 
 
-            You will compare a student's answer by comparing with a reference solution and evaluate it.
+            You will compare a student's answer by comparing with a reference solution and evaluate it and provide summary as feedback in 100 workds only.
 
             Question: {question_text}
 
             Evaluation Criteria:
-            1. Conceptual Answer
+            1. Conceptually correctness of Student Answer
             2. Summarize quality of students answer
             
-            "feedback": "detailed feedback on the student code"
-            
-            Now evaluate the following:
+            Now evaluate the following student in context of reference answer:
 
-            Reference Solution:
+            Reference Answer:
             {reference_answer}
 
-            Student's Code:
+            Student Answer:
             {student_answer}
 
      '''
