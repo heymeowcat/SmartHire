@@ -3,7 +3,8 @@ import json
 import time
 import os
 
-from Project.config import get_gemini_model
+from config import get_gemini_model
+
 
 model = get_gemini_model()
 
@@ -11,8 +12,7 @@ def job_fit_genai_predict(features, job_description, job_title=""):
 
     prompt = f"""
     Job: {job_title}
-    Description: {job_description[:500]}  # Limit to save tokens
-    
+    Description: {job_description[:500]} 
     Candidate:
     - Skills: {features.get('skills', [])[:10]}  # First 10 skills only
     - Experience: {features.get('total_experience_years', 0)} years

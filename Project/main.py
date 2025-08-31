@@ -10,6 +10,7 @@ from train_model.resume_score_predictor import score_predict, train_model as tra
 from train_model.experience_level_estimator import experience_level_predict, train_model as train_exp_model
 from genAI.qa_generator import generate_interview_questions
 from genAI.answer_evaluator import evaluate_interview_answer
+from genAI.job_fit_predictor import job_fit_genai_predict
 
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
@@ -68,20 +69,16 @@ def load_all_scoreboard_data():
         scoreboard_files = get_scoreboard_files()
         all_data = []
         
-        st.write(f"Found {len(scoreboard_files)} scoreboard files") 
         
         for file_info in scoreboard_files:
-            st.write(f"Loading: {file_info['filename']}") 
             try:
                 df = pd.read_csv(file_info['path'])
-                st.write(f"  - Rows: {len(df)}, Job titles: {df['job_title'].unique()}") 
                 all_data.append(df)
             except Exception as e:
                 st.error(f"Error reading {file_info['filename']}: {str(e)}")
         
         if all_data:
             combined_df = pd.concat(all_data, ignore_index=True)
-            st.write(f"Combined: {len(combined_df)} total rows")  # Debug
             return combined_df
             
         return pd.DataFrame()
@@ -318,10 +315,11 @@ with tab1:
                 st.error(f"Error in resume scoring: {str(e)}")
         with col3:
             try:
-                job_fit_result = {
-                    'job_fit':'Fit',
-                    'reason': 'Candidate has relevant experience and skills'
-                }
+                job_fit_result = job_fit_genai_predict(
+                    features,
+                    selected_job['job_summary'],
+                    selected_job['job_title']
+                    )
                 st.markdown("###### Job Fit")
                 st.markdown(f"## {job_fit_result.get('job_fit')}")
 
@@ -606,7 +604,6 @@ with tab3:
     scoreboard_df = load_all_scoreboard_data()
 
     if not scoreboard_df.empty:
-        st.success(f"Found {len(scoreboard_df)} candidate records")
 
         job_titles = list(scoreboard_df['job_title'].unique())
         selected_job_title = st.selectbox("Select a Job Role", job_titles)
