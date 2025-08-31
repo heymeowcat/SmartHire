@@ -121,14 +121,7 @@ def code_evaluation(prompt):
         elif response_text.startswith('```'):
             response_text = response_text.replace('```', '').strip()
         
-        result = json.loads(response_text)
-        
-        score = float(result.get('score', 5.0))
-        feedback = str(result.get('feedback', 'Code evaluation completed'))
-        
-        score = max(0.0, min(10.0, score))
-        
-        return score, feedback
+        data = json.loads(response_text)
         
     except json.JSONDecodeError as e:
         print(f"Error parsing JSON response: {str(e)}")
