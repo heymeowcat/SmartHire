@@ -44,8 +44,7 @@ def job_fit_genai_predict(features, job_description, job_title=""):
         }
         
     except Exception as e:
-        print(f"FREE Gemini error: {str(e)}")
         return {
-            "job_fit": "Not Fit",
+            "job_fit": "Error",
             "reason": "Error in evaluation process"
         }
