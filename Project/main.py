@@ -448,11 +448,20 @@ with tab2:
                     with score_col:
                         if question['id'] in evaluations:
                             eval_result = evaluations[question['id']]
-                            st.success(f"**Score: {eval_result['score']}/10**")
-                            st.write(f"**Feedback:** {eval_result['feedback']}")
-                    
-                    st.markdown("---")
-                
+
+                            try:
+                                if eval_result and isinstance(eval_result, dict):
+                                    score = eval_result.get('score',0)
+                                    feedback = eval_result.get('feedback','No feedback available')
+
+                                    st.write('**Score:**')
+                                    st.badge(f"{score}/10", type="secondary")
+                                    st.write(f"**Feedback:** {feedback}")
+                                else:
+                                    st.warning("Evaluation result is invalid")
+                            except Exception as e:
+                                st.error(f"Error displaying evaluation: {str(e)}")
+
             
                 all_questions_completed = len(evaluations) == 5
                 
