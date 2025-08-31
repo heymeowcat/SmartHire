@@ -41,6 +41,56 @@ def get_resume_files():
     return resume_files    
 
 
+def get_scoreboard_files():
+    scoreboard_files = []
+    try:
+        scoreboard_dir = 'output/scoreboard'
+        if not os.path.exists(scoreboard_dir):
+            st.warning("Scoreboard directory not found!")
+            return scoreboard_files
+            
+        for filename in os.listdir(scoreboard_dir):
+            if filename.endswith('_scoreboard.csv'):
+                filepath = os.path.join(scoreboard_dir, filename)
+                scoreboard_files.append({
+                    'filename': filename,
+                    'job_title': filename.replace('_scoreboard.csv', '').replace('_', ' '),
+                    'path': filepath
+                })
+                
+    except Exception as e:
+        st.error(f"Error loading scoreboard files: {str(e)}")
+        
+    return scoreboard_files
+
+def load_all_scoreboard_data():
+    try:
+        scoreboard_files = get_scoreboard_files()
+        all_data = []
+        
+        st.write(f"Found {len(scoreboard_files)} scoreboard files") 
+        
+        for file_info in scoreboard_files:
+            st.write(f"Loading: {file_info['filename']}") 
+            try:
+                df = pd.read_csv(file_info['path'])
+                st.write(f"  - Rows: {len(df)}, Job titles: {df['job_title'].unique()}") 
+                all_data.append(df)
+            except Exception as e:
+                st.error(f"Error reading {file_info['filename']}: {str(e)}")
+        
+        if all_data:
+            combined_df = pd.concat(all_data, ignore_index=True)
+            st.write(f"Combined: {len(combined_df)} total rows")  # Debug
+            return combined_df
+            
+        return pd.DataFrame()
+        
+    except Exception as e:
+        st.error(f"Error in load_all_scoreboard_data: {str(e)}")
+        return pd.DataFrame()
+
+
 def load_job_descriptions():
     try:
         df = pd.read_csv('data/job_descriptions.csv')
@@ -552,28 +602,6 @@ with tab2:
 # Tab 3
 with tab3:
     st.header("Scoreboard Summary")
-
-    def load_all_scoreboard_data():
-        try:
-            scoreboard_dir = 'output/scoreboard'
-            all_data =[]
-
-            if os.path.exists(scoreboard_dir):
-                for filename in os.listdir(scoreboard_dir):
-                    if filename.endswith('_scoreboard.csv'):
-                        filepath = os.path.join(scoreboard_dir, filename)
-                        df = pd.read_csv(filepath)
-
-                        all_data.append(df)
-
-                    if all_data:
-                        combined_df = pd.concat(all_data, ignore_index=True);
-                        return combined_df
-                return pd.DataFrame()
-
-        except Exception as e:
-            st.error(f"Error loading scoreboard data: {str(e)}")
-            return pd.DataFrame()
 
     scoreboard_df = load_all_scoreboard_data()
 
