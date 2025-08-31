@@ -1,0 +1,40 @@
+{
+  "candidate_name": "GOKUL CHAKKARVARTHI S",
+  "job_title": "Software Engineer",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "concept",
+      "question": "Explain the differences between RESTful APIs and GraphQL.  When would you choose one over the other in a microservices architecture?",
+      "reference_answer": "RESTful APIs use a resource-based approach with predefined endpoints, often returning more data than needed.  GraphQL allows clients to specify exactly the data they need, reducing over-fetching and improving efficiency.  In a microservices architecture, REST might be preferred for its simplicity in smaller, independent services. However, if you have many services and complex data dependencies, GraphQL can provide a more efficient and unified API gateway, simplifying client-side interactions and reducing the number of requests needed."
+    },
+    {
+      "id": "Q2",
+      "type": "code",
+      "question": "Write a Node.js function that takes an array of numbers as input and returns a new array containing only the even numbers.  Handle potential errors gracefully (e.g., non-numeric input).",
+      "reference_answer": "javascript\nfunction getEvenNumbers(arr) {\n  if (!Array.isArray(arr)) {\n    throw new Error('Invalid input: Input must be an array.');\n  }\n  return arr.filter(num => {\n    if (typeof num !== 'number' || isNaN(num)) {\n      console.warn(`Ignoring non-numeric value: ${num}`);\n      return false; //Skip non-numeric values\n    }\n    return num % 2 === 0;\n  });\n}\n\n//Example usage:\nconsole.log(getEvenNumbers([1, 2, 3, 4, 5, 6, 'a', 7, 8, NaN])); // Output: [2, 4, 6, 8] \n"
+    },
+    {
+      "id": "Q3",
+      "type": "concept",
+      "question": "Describe your experience with middleware development in Node.js using Express.js. Provide an example of a middleware function you've written and its purpose.",
+      "reference_answer": "A good answer will describe the concept of middleware in Express.js, its placement in the request-response cycle, and how it can be used for authentication, logging, error handling, or data transformation.  A specific example (e.g., logging request timestamps, validating user input before reaching the route handler, or implementing rate limiting) with code snippets would strengthen the response.  The candidate should showcase understanding of `next()` function and the middleware execution flow."
+    },
+    {
+      "id": "Q4",
+      "type": "code",
+      "question": "Write a JavaScript function that reverses a string.  For example, if the input is 'hello', the output should be 'olleh'.",
+      "reference_answer": "javascript\nfunction reverseString(str) {\n  if (typeof str !== 'string') {\n    throw new Error('Invalid input: Input must be a string.');\n  }\n  return str.split('').reverse().join('');\n}\n\n// Example usage:\nconsole.log(reverseString('hello')); // Output: olleh\n"
+    },
+    {
+      "id": "Q5",
+      "type": "concept",
+      "question": "Explain the concept of database normalization and why it's important.  Give an example of a scenario where denormalization might be a better approach.",
+      "reference_answer": "Database normalization is the process of organizing data to reduce redundancy and improve data integrity.  It involves breaking down larger tables into smaller tables and defining relationships between them.  This reduces data redundancy, improves data consistency, and simplifies data modification.  However, denormalization can improve query performance in some cases, such as when joining many tables creates a performance bottleneck.  A specific example of a denormalization scenario (e.g., storing frequently accessed data redundantly to avoid joins) would illustrate the understanding of trade-offs."
+    }
+  ],
+  "answers": {},
+  "evaluations": {},
+  "completed": false,
+  "timestamp": "2025-08-31 08:45:34"
+}

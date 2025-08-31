@@ -91,23 +91,6 @@ job_descriptions = load_job_descriptions()
 
 
 
-def save_scoreboard_data(data):
-    os.makedirs('output', exist_ok=True)
-    
-    df = pd.DataFrame([data])
-    scoreboard_file = 'output/scoreboard.csv'
-    
-    if os.path.exists(scoreboard_file):
-        existing_df = pd.read_csv(scoreboard_file)
-        df = pd.concat([existing_df, df], ignore_index=True)
-    
-    df.to_csv(scoreboard_file, index=False)
-    
-    # Also save job-specific scoreboard
-    job_specific_file = f'output/scoreboard/{data["job_title"].replace(" ", "_").lower()}_scoreboard.csv'
-    job_df = df[df['job_title'] == data['job_title']]
-    job_df.to_csv(job_specific_file, index=False)
-
 
 def load_scoreboard_data():
     try:
@@ -320,27 +303,88 @@ with tab1:
 with tab2:
     st.header("Interview QA Session")
     
-    def load_qa_sessions():
+    def load_user_record(candidate_name, job_title):
         try:
-            if os.path.exists('output/qa_sessions.json'):
-                with open('output/qa_sessions.json', 'r') as f:
+            record_dir = 'outputs/records'
+            filename = f"{candidate_name}_{job_title}.json".replace(" ","_")
+            filepath = os.path.join(record_dir, filename)
+
+            if os.path.exists(filepath):
+                with open(filepath,'r') as f:
                     return json.load(f)
-            return {}
         except:
+            return None    
+
+    def save_user_record(candidate_name, job_title, session_data):
+        try: 
+            record_dir = 'output/records'
+            os.makedirs(record_dir, exist_ok=True)
+
+            filename = f"{candidate_name}_{job_title}.json".replace(" ","_")
+            filepath = os.path.join(record_dir, filename)
+
+
+            with open(filepath,'w') as f:
+                json.dump(session_data, f, indent=2)
+
+            return True
+        except Exception as e:
+            print(f"Error saving user record: {str(e)}")
+            return False
+
+
+    def load_all_records():
+        try:
+            record_dir = 'output/records'
+            if os.path.exists(record_dir):
+                return {}
+
+                
+            records = {}
+
+            for filename in os.listdir(record_dir):
+                if filename.endswith('.json'):
+                    filepath = os.path.join(record_dir, filename)
+                    with open(filepath, 'r') as f:
+                        session_id = filename.replace('.json','')
+                        records[session_id] = json.load(f)
+            return records
+
+        except:
+            
             return {}
-    
-    def save_qa_session(session_id, session_data):
-        os.makedirs('output', exist_ok=True)
-        qa_sessions = load_qa_sessions()
-        qa_sessions[session_id] = session_data
+
+
+    def save_to_job_scoreboard(data):
+        try:
+            os.makedirs('output', exist_ok=True)
         
-        with open('output/qa_sessions.json', 'w') as f:
-            json.dump(qa_sessions, f, indent=2)
+            df = pd.DataFrame([data])
+            scoreboard_dir = 'output/scoreboard'
+            os.makedirs(scoreboard_dir, exist_ok=True)
+            
+            job_title = scoreboard_data['job_title'].replace(" ","_")
+            file_name = f"{job_title}_scoreboard.csv"
+            filepath = os.path.join(scoreboard_dir,file_name)
+
+            df = pd.DataFrame([scoreboard_data])
+
+            if os.path.exists(filepath):
+                existing_df = pd.read_csv(filepath)
+                df = pd.concat([existing_df, df], ignore_index=True)
+
+            df.to_csv(filepath, index = False)
+            return True
+        except Exception as e:
+            print (f"Error saving scoreboard: {str(e)}")
+            return False
+    
+    
     
     def get_session_id(candidate_name, job_title):
         return f"{candidate_name}_{job_title}".replace(" ", "_")
     
-    qa_sessions = load_qa_sessions()
+    all_records = load_all_records()
     
     if not st.session_state.resume_features:
         st.warning("Resume Analysis Required")
@@ -349,16 +393,18 @@ with tab2:
         candidate_name = st.session_state.resume_features['full_name']
         job_title = st.session_state.predictions['job_title']
         session_id = get_session_id(candidate_name, job_title)
+
+        existing_record = load_user_record(candidate_name,job_title)
+        session_exists = existing_record is not None
         
-        # check if session already exists
-        session_exists = session_id in qa_sessions
+    
         
         if session_exists:
             st.info(f"Existing QA session found for {candidate_name} - {job_title}")
         else:
             # generate new questions if not exists
             if st.session_state.interview_questions is None:
-                
+            
                 with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
                     try:
                         st.session_state.interview_questions = generate_interview_questions(
@@ -381,24 +427,34 @@ with tab2:
                             'completed': False,
                             'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                         }
-                        save_qa_session(session_id, session_data)
-                        st.success("Questions generated successfully!")
-                        st.rerun()
+
+                        if save_user_record(candidate_name, job_title, session_data):
+                            st.success("Questions generated successfully!")
+                            st.rerun()
+                        else:
+                            st.error("Failed to save session record")
+                       
                     except Exception as e:
                         st.error(f"Error generating questions: {str(e)}")
+
+        all_records = load_all_records()
+        
     
-        for session_key, session_data in qa_sessions.items():
+        for record_key, session_data in all_records.items():
             with st.expander(f"{session_data['candidate_name']} - {session_data['job_title']}", 
-                           expanded=(session_key == session_id and not session_data.get('completed', False))):
+                           expanded=(record_key == session_id and not session_data.get('completed', False))):
                 
+
+
                 questions = session_data['questions']
                 answers = session_data.get('answers', {})
                 evaluations = session_data.get('evaluations', {})
                 
+
                 for i, question in enumerate(questions):
                     st.markdown(f"**Q{i+1}: {question['question']}**")
                     
-                    answer_key = f"answer_{session_key}_{question['id']}"
+                    answer_key = f"answer_{record_key}_{question['id']}"
                     
                     if question['type'] == 'code':
                         answer = st.text_area(
@@ -420,7 +476,7 @@ with tab2:
                     
                     
                     if not session_data.get('completed', False):
-                            if st.button(f"Submit Answer", key=f"submit_{session_key}_{question['id']}"):
+                            if st.button(f"Submit Answer", key=f"submit_{record_key}_{question['id']}"):
                                 if answer.strip():
                                     with st.spinner("AI is evaluating your answer..."):
                                         try:
@@ -432,9 +488,9 @@ with tab2:
                                                 answer
                                             )
                                             
-                                            qa_sessions[session_key]['answers'][question['id']] = answer
-                                            qa_sessions[session_key]['evaluations'][question['id']] = evaluation
-                                            save_qa_session(session_key, qa_sessions[session_key])
+                                            session_data['answers'][question['id']] = answer
+                                            session_data['evaluations'][question['id']] = evaluation
+                                            save_user_record(session_data['candidate_name'], session_data['job_title'],session_data)
                                             
                                             st.rerun()
                                         except Exception as e:
@@ -463,7 +519,7 @@ with tab2:
                 all_questions_completed = len(evaluations) == 5
                 
                 if all_questions_completed and not session_data.get('completed', False):
-                    if st.button(f"Complete QA Session", key=f"complete_{session_key}", type="primary"):
+                    if st.button(f"Complete QA Session", key=f"complete_{record_key}", type="primary"):
                      
                         total_score = sum([eval_result['score'] for eval_result in evaluations.values()])
                         avg_score = total_score / 5
@@ -471,21 +527,22 @@ with tab2:
                         scoreboard_data = {
                             'candidate_name': session_data['candidate_name'],
                             'job_title': session_data['job_title'],
-                            'experience_level': st.session_state.predictions['experience_level'] if session_key == session_id else 'N/A',
-                            'resume_score': st.session_state.predictions['resume_score'] if session_key == session_id else 0,
-                            'job_fit': st.session_state.predictions['job_fit']['job_fit'] if session_key == session_id else 'N/A',
-                            'job_fit_reason': st.session_state.predictions['job_fit']['reason'] if session_key == session_id else 'N/A',
+                            'experience_level': st.session_state.predictions['experience_level'] if record_key == session_id else 'N/A',
+                            'resume_score': st.session_state.predictions['resume_score'] if record_key == session_id else 0,
+                            'job_fit': st.session_state.predictions['job_fit']['job_fit'] if record_key == session_id else 'N/A',
+                            'job_fit_reason': st.session_state.predictions['job_fit']['reason'] if record_key == session_id else 'N/A',
                             'avg_qa_score': round(avg_score, 2),
                             'individual_scores': json.dumps({qid: eval_result['score'] for qid, eval_result in evaluations.items()}),
                             'timestamp': session_data['timestamp']
                         }
                         
                         try:
-                            save_scoreboard_data(scoreboard_data)
+                            save_to_job_scoreboard(scoreboard_data)
                             
-                            qa_sessions[session_key]['completed'] = True
-                            qa_sessions[session_key]['scoreboard_submitted'] = True
-                            save_qa_session(session_key, qa_sessions[session_key])
+                            session_data['completed'] = True
+                            session_data['scoreboard_submitted'] = True
+                            save_user_record(session_data['candidate_name'], session_data['job_title'],session_data)
+
                             
                             st.success("Scoreboard updated!")
                             st.rerun()
