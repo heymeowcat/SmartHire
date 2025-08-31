@@ -10,6 +10,7 @@ from train_model.resume_score_predictor import score_predict, train_model as tra
 from train_model.experience_level_estimator import experience_level_predict, train_model as train_exp_model
 from genAI.qa_generator import generate_interview_questions
 from genAI.answer_evaluator import evaluate_interview_answer
+from genAI.job_fit_predictor import job_fit_genai_predict
 
 st.set_page_config(
     page_title="SmartHire: AI Interview Evaluation",
@@ -39,6 +40,52 @@ def get_resume_files():
         st.error(f"Error loading resume files: {str(e)}")
 
     return resume_files    
+
+
+def get_scoreboard_files():
+    scoreboard_files = []
+    try:
+        scoreboard_dir = 'output/scoreboard'
+        if not os.path.exists(scoreboard_dir):
+            st.warning("Scoreboard directory not found!")
+            return scoreboard_files
+            
+        for filename in os.listdir(scoreboard_dir):
+            if filename.endswith('_scoreboard.csv'):
+                filepath = os.path.join(scoreboard_dir, filename)
+                scoreboard_files.append({
+                    'filename': filename,
+                    'job_title': filename.replace('_scoreboard.csv', '').replace('_', ' '),
+                    'path': filepath
+                })
+                
+    except Exception as e:
+        st.error(f"Error loading scoreboard files: {str(e)}")
+        
+    return scoreboard_files
+
+def load_all_scoreboard_data():
+    try:
+        scoreboard_files = get_scoreboard_files()
+        all_data = []
+        
+        
+        for file_info in scoreboard_files:
+            try:
+                df = pd.read_csv(file_info['path'])
+                all_data.append(df)
+            except Exception as e:
+                st.error(f"Error reading {file_info['filename']}: {str(e)}")
+        
+        if all_data:
+            combined_df = pd.concat(all_data, ignore_index=True)
+            return combined_df
+            
+        return pd.DataFrame()
+        
+    except Exception as e:
+        st.error(f"Error in load_all_scoreboard_data: {str(e)}")
+        return pd.DataFrame()
 
 
 def load_job_descriptions():
@@ -90,13 +137,6 @@ resume_files = get_resume_files()
 job_descriptions = load_job_descriptions()
 
 
-
-
-def load_scoreboard_data():
-    try:
-        return pd.read_csv('output/scoreboard.csv')
-    except FileNotFoundError:
-        return pd.DataFrame()
 
 
 if 'resume_features' not in st.session_state:
@@ -275,10 +315,11 @@ with tab1:
                 st.error(f"Error in resume scoring: {str(e)}")
         with col3:
             try:
-                job_fit_result = {
-                    'job_fit':'Fit',
-                    'reason': 'Candidate has relevant experience and skills'
-                }
+                job_fit_result = job_fit_genai_predict(
+                    features,
+                    selected_job['job_summary'],
+                    selected_job['job_title']
+                    )
                 st.markdown("###### Job Fit")
                 st.markdown(f"## {job_fit_result.get('job_fit')}")
 
@@ -396,8 +437,6 @@ with tab2:
 
         
         if session_exists:
-            st.info(f"Existing QA session found for {candidate_name} - {job_title}")
-
             st.session_state.interview_questions = existing_record.get('questions',[])
             st.session_state.answers = existing_record.get('answers',[])
             st.session_state.evaluations = existing_record.get('evaluations',[])
@@ -561,3 +600,30 @@ with tab2:
 # Tab 3
 with tab3:
     st.header("Scoreboard Summary")
+
+    scoreboard_df = load_all_scoreboard_data()
+
+    if not scoreboard_df.empty:
+
+        job_titles = list(scoreboard_df['job_title'].unique())
+        selected_job_title = st.selectbox("Select a Job Role", job_titles)
+
+        filtered_df = scoreboard_df[scoreboard_df['job_title']== selected_job_title].copy()
+        # do accending descending later if needed here
+        
+
+        display_df = filtered_df[['candidate_name', 'job_title', 'experience_level', 'resume_score', 'avg_qa_score', 'job_fit_reason']]
+        display_df['resume_score'] = display_df['resume_score'].round(2)
+        display_df['avg_qa_score'] = display_df['avg_qa_score'].round(2)
+
+
+        display_df.columns =['Candidate', 'Job Role', 'Experience Level', 'Resume Score', 'Average QA Score', 'Job Fit Reason']
+
+
+
+        st.table(display_df)
+        
+        
+
+
+
