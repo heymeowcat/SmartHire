@@ -1,0 +1,2 @@
+candidate_name,job_title,experience_level,resume_score,job_fit,job_fit_reason,avg_qa_score,individual_scores,timestamp
+DIVYA M,Test Engineer,Mid,59.583495657756046,Fit,"Candidate possesses extensive automation testing skills (Selenium, Playwright, Cucumber, TestNG, JUnit) and relevant experience exceeding the fresher requirement.  Strong Java foundation and familiarity with Git, Jira, and Maven further enhance suitability.",8.46,"{""Q1"": 6.16, ""Q2"": 9.58, ""Q3"": 8.55, ""Q4"": 9.0, ""Q5"": 9.0}",2025-09-01 07:36:25

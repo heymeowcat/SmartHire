@@ -182,8 +182,6 @@ def create_radar_chart(resume_features):
                 visible=True,
                 range=[0, 10]
             )),
-        showlegend=True,
-        title="Interview Readiness Radar Chart"
     )
     
     return fig

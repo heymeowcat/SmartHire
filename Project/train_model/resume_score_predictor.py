@@ -11,7 +11,7 @@ import warnings
 warnings.filterwarnings("ignore")
 
 DATASET_PATH = "data/resume_score_training_dataset.csv"
-CLEANED_DATASET_PATH = "output/cleaned_resume_data.csv"
+CLEANED_DATASET_PATH = "data/cleaned_resume_data.csv"
 MODEL_PATH = "model/resume_score_model.pkl"
 
 FEATURE_COLUMNS = [
