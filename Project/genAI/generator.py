@@ -110,7 +110,8 @@ def interview_questions(prompt):
     return questions
 
 def code_evaluation(prompt):
-    
+    data = { 'score': 0, 'feedback': ''}
+
     try:
         response = generate(prompt)
 
@@ -125,10 +126,8 @@ def code_evaluation(prompt):
         
     except json.JSONDecodeError as e:
         print(f"Error parsing JSON response: {str(e)}")
-        return 5.0, "Unable to parse evaluation response"
     except Exception as e:
         print(f"Error evaluating coding answer: {str(e)}")
-        return 5.0, "Unable to evaluate code properly"
 
     return data
 
