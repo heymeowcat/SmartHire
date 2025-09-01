@@ -146,15 +146,19 @@ def _display_evaluation_results(features, selected_job):
     with col1:
         try:
             predicted_experience = experience_level_predict(features_for_experience_level_model)
-            st.markdown("###### Experience Level")
-            st.markdown(f"## {predicted_experience}")
+            st.metric(
+                label="Experience Level",
+                value=predicted_experience
+            )
         except Exception as e:
             st.error(f"Error in experience prediction: {str(e)}")
     with col2:
         try:
             resume_score = score_predict(features_for_resume_model)
-            st.markdown("###### Resume Score")
-            st.markdown(f"## {resume_score:.2f}")
+            st.metric(
+                label="Resume Score",
+                value=f"{resume_score:.2f}"
+            )
         except Exception as e:
             st.error(f"Error in resume scoring: {str(e)}")
     with col3:
@@ -164,8 +168,10 @@ def _display_evaluation_results(features, selected_job):
                 selected_job['job_summary'],
                 selected_job['job_title']
                 )
-            st.markdown("###### Job Fit")
-            st.markdown(f"## {job_fit_result.get('job_fit')}")
+            st.metric(
+                label="Job Fit",
+                value=job_fit_result.get('job_fit')
+            )
 
             st.session_state.predictions = {
                 'experience_level': predicted_experience,
