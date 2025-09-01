@@ -1,0 +1,40 @@
+{
+  "candidate_name": "Aashik",
+  "job_title": "Software Engineer",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "concept",
+      "question": "Explain the difference between RESTful and GraphQL APIs.  Discuss the advantages and disadvantages of each, and when you might choose one over the other in a backend service architecture.",
+      "reference_answer": "RESTful APIs use a resource-based approach, typically using HTTP methods (GET, POST, PUT, DELETE) to interact with resources identified by URLs.  They often return fixed data structures. Advantages include simplicity, widespread adoption, and good caching mechanisms. Disadvantages include over-fetching or under-fetching data, and the need for multiple requests to retrieve related data. \n\nGraphQL APIs use a query language to request specific data.  Clients specify exactly what data they need, reducing over-fetching. Advantages include improved efficiency, flexible data fetching, and strong typing. Disadvantages include increased complexity in implementation, and the need for a schema definition. \n\nChoosing between them depends on the project's needs. REST is simpler for smaller projects with well-defined data structures. GraphQL is better suited for complex applications with evolving data requirements and a need for efficient data fetching, particularly mobile apps or applications with complex data dependencies."
+    },
+    {
+      "id": "Q2",
+      "type": "concept",
+      "question": "Describe your understanding of event-driven architecture.  How does it differ from a traditional request-response architecture?  Provide an example of how you would implement an event-driven system using technologies you are familiar with (e.g., Node.js, Kafka).",
+      "reference_answer": "In a traditional request-response architecture, a client makes a request, and the server responds.  Event-driven architecture, on the other hand, is asynchronous.  Components communicate by emitting and listening to events.  An event is a significant occurrence that triggers actions.  Components don't need to know about each other directly; they only need to be aware of relevant events. \n\nUsing Node.js and Kafka, an event-driven system might involve publishing events to Kafka topics.  Microservices subscribe to these topics, processing events as they arrive.  For example, a 'user_created' event could trigger actions in other services, such as creating a user profile in a separate database or sending a welcome email.  This allows for better scalability, loose coupling, and improved fault tolerance compared to a monolithic request-response system."
+    },
+    {
+      "id": "Q3",
+      "type": "concept",
+      "question": "Explain the concept of database transactions and their importance in maintaining data integrity.  How do you ensure atomicity, consistency, isolation, and durability (ACID properties) in your database operations?",
+      "reference_answer": "Database transactions are sequences of operations performed as a single logical unit of work.  Their importance lies in maintaining data consistency.  ACID properties guarantee that data remains reliable: \n* **Atomicity:** All operations within a transaction either complete successfully or none do.  Partial completion is prevented.\n* **Consistency:** A transaction maintains the integrity of the database, preserving data validity. It changes the database from one valid state to another.\n* **Isolation:** Concurrent transactions appear to execute independently, preventing interference.\n* **Durability:** Once a transaction is committed, the changes persist, even in case of system failures. \n\nIn practice, ACID properties are achieved through mechanisms like locking, logging, and recovery techniques provided by database management systems (DBMSs).  For example, using explicit `BEGIN TRANSACTION`, `COMMIT`, and `ROLLBACK` statements in SQL or equivalent methods in other database drivers helps ensure ACID compliance."
+    },
+    {
+      "id": "Q4",
+      "type": "code",
+      "question": "Write a function in JavaScript that takes an array of numbers as input and returns a new array containing only the even numbers from the input array.  Handle potential errors gracefully (e.g., non-number input).",
+      "reference_answer": "javascript\nfunction getEvenNumbers(arr) {\n  if (!Array.isArray(arr)) {\n    throw new Error('Invalid input: Input must be an array.');\n  }\n  return arr.filter(num => typeof num === 'number' && num % 2 === 0);\n}\n\n//Example Usage\nconsole.log(getEvenNumbers([1, 2, 3, 4, 5, 6])); // Output: [2, 4, 6]\nconsole.log(getEvenNumbers([1, 3, 5])); // Output: []\nconsole.log(getEvenNumbers([1, 2, 'a', 4])); // Output: [2, 4]\n//console.log(getEvenNumbers('not an array')); // Throws Error\n"
+    },
+    {
+      "id": "Q5",
+      "type": "code",
+      "question": "Given a string representing a sentence, write a function that reverses the order of words in the sentence while preserving the order of characters within each word.  For example, the input \"This is a sentence\" should return \"sentence a is This\".",
+      "reference_answer": "javascript\nfunction reverseSentence(sentence) {\n  if (typeof sentence !== 'string') {\n    throw new Error('Invalid input: Input must be a string.');\n  }\n  const words = sentence.split(' ')\n  return words.reverse().join(' ')\n}\n\n//Example usage\nconsole.log(reverseSentence(\"This is a sentence\")); // Output: sentence a is This\nconsole.log(reverseSentence(\"Hello world\")); // Output: world Hello\n"
+    }
+  ],
+  "answers": {},
+  "evaluations": {},
+  "completed": false,
+  "timestamp": "2025-08-31 12:40:42"
+}

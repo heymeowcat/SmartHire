@@ -1,0 +1,40 @@
+{
+  "candidate_name": "Tamil Maran",
+  "job_title": "Test Engineer",
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "concept",
+      "question": "Describe your experience with different test automation frameworks (e.g., Selenium, Playwright, Appium).  Compare and contrast their strengths and weaknesses, considering scenarios where you might choose one over another.  Provide specific examples from your past projects.",
+      "reference_answer": "A strong answer will demonstrate a deep understanding of the frameworks mentioned.  The candidate should compare and contrast their features, such as ease of use, cross-browser compatibility, language support, and suitability for different testing types (UI, mobile, API).  Examples from past projects should illustrate how the choice of framework was driven by project needs and constraints. For instance, they might explain choosing Playwright for its auto-waiting capabilities and cross-browser support over Selenium for a specific project, or selecting Appium for mobile testing.  The answer should show understanding of tradeoffs \u2013 for example,  Appium might offer broad mobile device coverage but possibly with slower execution speeds than a framework optimized for a single platform."
+    },
+    {
+      "id": "Q2",
+      "type": "concept",
+      "question": "Explain the concept of Behavior-Driven Development (BDD) and how it integrates with different stages of the software development lifecycle (SDLC). Provide a practical example from your experience implementing BDD, including the tools you used and the challenges you encountered.",
+      "reference_answer": "A good answer will explain the core principles of BDD, emphasizing collaboration between developers, testers, and business stakeholders. It should highlight how BDD improves communication and reduces ambiguity through the use of Gherkin language for defining user stories and acceptance criteria.  The example should demonstrate understanding of the role of BDD in defining test cases, automating those tests, and integrating them within a CI/CD pipeline. Mentioning specific tools like Cucumber or SpecFlow and discussing challenges encountered (e.g., maintaining feature files, integrating with existing test frameworks) will show practical experience."
+    },
+    {
+      "id": "Q3",
+      "type": "concept",
+      "question": "Describe a situation where you identified a performance bottleneck in a system.  Explain your approach to diagnosing the issue, the tools you used, and the actions you took to resolve or mitigate it. What metrics did you track and how did you measure the impact of your improvements?",
+      "reference_answer": "This answer requires a demonstration of problem-solving skills and experience with performance testing. The candidate should detail their methodology, which might involve using performance testing tools like JMeter or LoadRunner, analyzing metrics like response times, throughput, and resource utilization (CPU, memory).  The solution should illustrate an understanding of performance testing techniques and how to interpret results to identify the root cause of performance issues. Quantifiable results showcasing improvement after mitigation would strongly support the answer."
+    },
+    {
+      "id": "Q4",
+      "type": "code",
+      "question": "Write a Java function that takes a list of integers as input and returns a new list containing only the even numbers from the input list.  Use Java Streams API for efficiency.",
+      "reference_answer": "java\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class EvenNumbers {\n\n    public static List<Integer> getEvenNumbers(List<Integer> numbers) {\n        return numbers.stream()\n                .filter(n -> n % 2 == 0)\n                .collect(Collectors.toList());\n    }\n\n    public static void main(String[] args) {\n        List<Integer> numbers = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);\n        List<Integer> evenNumbers = getEvenNumbers(numbers);\n        System.out.println(evenNumbers); // Output: [2, 4, 6, 8, 10]\n    }\n}\n"
+    },
+    {
+      "id": "Q5",
+      "type": "code",
+      "question": "Write a C# function that takes a string as input and returns the reversed string.  Handle potential null or empty input gracefully.",
+      "reference_answer": "csharp\nusing System;\nusing System.Linq;\n\npublic class StringReverser\n{\n    public static string ReverseString(string input)\n    {\n        if (string.IsNullOrEmpty(input))\n        {\n            return input; // Return null or empty string as is\n        }\n        return new string(input.Reverse().ToArray());\n    }\n\n    public static void Main(string[] args)\n    {\n        string str1 = \"hello\";\n        string str2 = null;\n        string str3 = \"\";\n\n        Console.WriteLine(ReverseString(str1)); // Output: olleh\n        Console.WriteLine(ReverseString(str2)); // Output: \n        Console.WriteLine(ReverseString(str3)); // Output: \n    }\n}\n"
+    }
+  ],
+  "answers": {},
+  "evaluations": {},
+  "completed": false,
+  "timestamp": "2025-09-01 04:03:30"
+}
