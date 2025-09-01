@@ -3,6 +3,7 @@ import pandas as pd
 import os
 from datetime import datetime
 import json
+import plotly.graph_objects as go
 
 from utils.pdf_extractor import extract_text_from_pdf
 from genAI.parser import extract_resume_features
@@ -152,6 +153,40 @@ if 'current_question_index' not in st.session_state:
 if 'analysis_triggered' not in st.session_state:
     st.session_state.analysis_triggered = False
 
+
+
+def create_radar_chart(resume_features):
+    
+    skills_score = min(10, len(resume_features.get('skills', [])))
+    cert_score = min(10, len(resume_features.get('certifications', [])) * 2)
+    research_score = resume_features.get('has_research_work', 0) * 10
+    project_score = min(10, len(resume_features.get('projects', [])) * 2)
+    experience_score = min(10, resume_features.get('total_experience_years', 0))
+    
+    categories = ['Skills', 'Certifications', 'Research Work', 'Project Experience', 'Total Experience']
+    values = [skills_score, cert_score, research_score, project_score, experience_score]
+    
+    fig = go.Figure()
+    
+    fig.add_trace(go.Scatterpolar(
+        r=values,
+        theta=categories,
+        fill='toself',
+        name='Interview Readiness',
+        line_color='rgb(1,90,154)'
+    ))
+    
+    fig.update_layout(
+        polar=dict(
+            radialaxis=dict(
+                visible=True,
+                range=[0, 10]
+            )),
+        showlegend=True,
+        title="Interview Readiness Radar Chart"
+    )
+    
+    return fig
 
 
 # Main App goes here
@@ -336,6 +371,12 @@ with tab1:
         
         if 'predictions' in st.session_state:
             st.markdown(f"**Reason for Fit:** {st.session_state.predictions['job_fit']['reason']}")
+
+        st.subheader("Interview Readiness")
+           
+        radar_fig = create_radar_chart(st.session_state.resume_features)
+        st.plotly_chart(radar_fig, use_container_width=True)
+
 
         st.success("Interview QA session initiated")
 
