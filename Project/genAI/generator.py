@@ -15,11 +15,8 @@ def generate(prompt):
     return model.generate_content(prompt)
 
 def resume_features(prompt:str)-> dict:
-
-
     try:
         response = generate(prompt)
-
 
         json_text = response.text.strip()
         json_text = re.sub(r'```json\n?', '', json_text)
@@ -99,7 +96,6 @@ def interview_questions(prompt):
                 
         return questions
 
-
     except json.JSONDecodeError as e:
         print("Error parsing JSON:", e)
         questions = None
@@ -108,6 +104,24 @@ def interview_questions(prompt):
         print(f"Error generating questions: {str(e)}")
 
     return questions
+
+def job_fit_evaluation(prompt):
+    try:
+        response = generate(prompt)
+        
+        json_text = response.text.strip().replace('```json', '').replace('```', '')
+        result = json.loads(json_text)
+        
+        return {
+            "job_fit": result.get("job_fit", "Not Fit"),
+            "reason": result.get("reason", "Unable to determine fit")
+        }
+        
+    except Exception as e:
+        return {
+            "job_fit": "Error",
+            "reason": "Error in evaluation process"
+        }
 
 def code_evaluation(prompt):
     data = { 'score': 0, 'feedback': ''}
@@ -132,13 +146,22 @@ def code_evaluation(prompt):
     return data
 
 def concept_evaluation(prompt):
-    
-    response = generate(prompt)
+    try:
+        response = generate(prompt)
 
-    response_text = response.candidates[0].content.parts[0].text
-
-    if response_text.startswith("```json"):
-        response_text = response_text.strip("```").replace("json", "", 1).strip()
-
-    return response_text
-    
+        response_text = response.text.strip()
+        
+        if response_text.startswith('```json'):
+            response_text = response_text.replace('```json', '').replace('```', '').strip()
+        elif response_text.startswith('```'):
+            response_text = response_text.replace('```', '').strip()
+        
+        data = json.loads(response_text)
+        return data
+        
+    except json.JSONDecodeError as e:
+        print(f"Error parsing JSON response: {str(e)}")
+        return {"feedback": "Error parsing feedback"}
+    except Exception as e:
+        print(f"Error evaluating conceptual answer: {str(e)}")
+        return {"feedback": "Error in evaluation process"}

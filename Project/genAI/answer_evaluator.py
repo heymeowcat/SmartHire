@@ -33,7 +33,7 @@ def evaluate_interview_answer(
             'feedback': f'Evaluation failed: {str(e)}'
         }
 
-def evaluate_conceptual_answer(question_text:str,reference_answer:str, student_answer:str)->tuple:
+def evaluate_conceptual_answer(question_text: str, reference_answer: str, student_answer: str) -> tuple:
     
     score = similarity_search_score(reference_answer=reference_answer, student_answer=student_answer)
 
@@ -43,8 +43,9 @@ def evaluate_conceptual_answer(question_text:str,reference_answer:str, student_a
                 student_answer=student_answer)
 
     response = concept_evaluation(prompt=prompt)
+    feedback = response.get('feedback', 'No feedback available')
 
-    return (score, response)
+    return (score, feedback)
 
 def similarity_search_score(reference_answer:str, student_answer:str)->float:
 
