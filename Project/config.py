@@ -15,13 +15,11 @@ current_key_index = 0
 
 def get_gemini_model():
     global current_key_index
-    try:
-        genai.configure(api_key=api_keys[current_key_index])
-        return genai.GenerativeModel('gemini-1.5-flash')
-    except:
-        current_key_index = (current_key_index + 1) % len(api_keys)
-        genai.configure(api_key=api_keys[current_key_index])
-        return genai.GenerativeModel('gemini-1.5-flash')
+    genai.configure(api_key=api_keys[current_key_index])
+    model = genai.GenerativeModel('gemini-1.5-flash')
+    
+    current_key_index = (current_key_index + 1) % len(api_keys)
+    return model
 
 GOOGLE_GEMINI_MODEL = 'gemini-2.5-pro'
 
