@@ -93,7 +93,7 @@ def GET_PROMPT_QA(resume_features,job_description,job_fit_reason,experience_leve
     PROMPT_QA = f'''
         You are an expert technical interviewer. 
 
-        Based on the given candidate information, generate 5 technical interview questions with reference answers.
+        Based on the given candidate information, Generate 5 technical interview questions with reference answers.
 
         Inputs:
         Resume Features: {resume_features_dump}
@@ -235,7 +235,7 @@ def GET_PROMPT_CONCEPTUAL_FEEDBACK(
             
             You are a programming evaluator. 
 
-            You will compare a student's answer by comparing with a reference solution and evaluate it.
+            You will compare a student's answer by comparing with a reference solution and evaluate it and provide feedback summary in just 50 words.
 
             Question: {question_text}
 
@@ -243,7 +243,7 @@ def GET_PROMPT_CONCEPTUAL_FEEDBACK(
             1. Conceptual Answer
             2. Summarize quality of students answer
             
-            "feedback": "detailed feedback on the student code"
+            "feedback": "quick summary of feedback in just 50 words"
             
             Now evaluate the following:
 
