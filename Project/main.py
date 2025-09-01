@@ -1,12 +1,14 @@
 import streamlit as st
-from config.app_config import configure_app
 from utils.data_loader import initialize_data
 from utils.model_manager import initialize_models
 from tabs.resume_analysis import render_resume_analysis_tab
 from tabs.qa_session import render_qa_session_tab
 from tabs.scoreboard import render_scoreboard_tab
 
-configure_app()
+st.set_page_config(
+    page_title="SmartHire: AI Interview Evaluation",
+    layout="wide"
+)
 
 models_ready = initialize_models()
 if not models_ready:
@@ -36,7 +38,7 @@ with tab1:
     render_resume_analysis_tab(resume_files, job_descriptions)
 
 with tab2:
-    render_interview_session_tab()
+    render_qa_session_tab()
 
 with tab3:
     render_scoreboard_tab()
