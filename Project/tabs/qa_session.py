@@ -13,7 +13,6 @@ def render_qa_session_tab():
         st.write("Please analyze a resume in the 'Resume Analysis & Job Fit' tab before starting the interview session.")
         return
 
-    # Only proceed if candidate is fit (remove if incorrect)
     if not _is_candidate_fit():
         return 
     
@@ -26,7 +25,11 @@ def render_qa_session_tab():
     _display_interview_sessions(all_records, session_id)
 
 def _is_candidate_fit():
-    if 'predictions' not in st.session_state:
+    if st.session_state.predictions['job_fit']['job_fit'] == 'Fit':
+        return True
+    elif st.session_state.predictions['job_fit']['job_fit'] == 'Error':
+        st.warning("Error in Job Prediction")
+    else:
         return False
 
 def _initialize_session_state(candidate_name, job_title):
@@ -133,7 +136,7 @@ def _render_answer_input(record_key, question, answers, is_completed):
     )
 
 def _handle_answer_submission(record_key, session_data, question, answer):
-    if st.button(f"Submit Answer", key=f"submit_{record_key}_{question['id']}"):
+    if st.button("Submit Answer", key=f"submit_{record_key}_{question['id']}"):
         if not answer.strip():
             st.warning("Please provide an answer before submitting.")
             return
@@ -178,7 +181,7 @@ def _handle_session_completion(record_key, session_data, evaluations, current_se
     is_completed = session_data.get('completed', False)
     
     if all_questions_completed and not is_completed:
-        if st.button(f"Complete QA Session", key=f"complete_{record_key}", type="primary"):
+        if st.button("Complete QA Session", key=f"complete_{record_key}", type="primary"):
             _complete_session(record_key, session_data, evaluations, current_session_id)
     elif is_completed:
         st.success("QA Session Completed - Results submitted to scoreboard")
