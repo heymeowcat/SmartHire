@@ -51,14 +51,31 @@ def similarity_search_score(reference_answer:str, student_answer:str)->float:
 
     model = SentenceTransformer('all-MiniLM-L6-V2')
 
-    student_embed = model.encode(student_answer, convert_to_tensor=True)
-    reference_embed = model.encode(reference_answer, convert_to_tensor=True)
+    student_embed = model.encode(student_answer, convert_to_tensor=True, normalize_embeddings =True)
+    reference_embed = model.encode(reference_answer, convert_to_tensor=True, normalize_embeddings =True)
  
-    similarity =  util.cos_sim(student_embed, reference_embed)
+    similarity =  float(util.cos_sim(student_embed, reference_embed).item())
 
-    score = round(((similarity.item() + 1)/2) * 10,2)
+    # Normalize similarity score to avoid in accuracy in short and dummy answer
+    low_cut = 0.35
+    high_cut = 0.85
+    brevity_gamma = 0.6
 
-    return score
+    if similarity <= low_cut:
+        base = 0.0
+    elif similarity >=high_cut:
+        base = 10.0
+    else:
+        base = (similarity - low_cut) / (high_cut - low_cut) * 10.0
+
+    #Brevity Penalty to get down score for short answers
+    ref_len = max(1, len(reference_answer.split()))
+    ans_len = len(student_answer.split())
+    ratio = min(1.0, ans_len/ref_len)
+    penalty = ratio ** brevity_gamma 
+    final = round(base*penalty,2)
+
+    return final
 
 
 def evaluate_coding_answer(
@@ -75,6 +92,9 @@ def evaluate_coding_answer(
     response = code_evaluation(prompt=prompt)
 
     return (float(response['score']), response['feedback'])
+
+
+
 
     
 
