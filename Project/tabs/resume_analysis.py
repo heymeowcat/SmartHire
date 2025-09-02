@@ -1,4 +1,5 @@
 import streamlit as st
+import os
 from utils.pdf_extractor import extract_text_from_pdf
 from genAI.parser import extract_resume_features
 from train_model.resume_score_predictor import score_predict
@@ -52,16 +53,110 @@ def _render_resume_selector(col, resume_files, selected_designation):
             return None
         
         filtered_resumes = [r for r in resume_files if r['designation'] == selected_designation]
-        resume_options = [r['display_name'] for r in filtered_resumes]
+        resume_options = [r['filename'] for r in filtered_resumes]
+        
+        upload_option = "Upload New Resume"
+        all_options = [upload_option] + resume_options
 
         selected_resume_idx = st.selectbox(
             "Select Resume",
-            range(-1, len(resume_options)),
-            format_func=lambda x: '' if x == -1 else resume_options[x],
+            range(-1, len(all_options)),
+            format_func=lambda x: '' if x == -1 else all_options[x],
             key="resume_select"
         )
         
-        return filtered_resumes[selected_resume_idx] if selected_resume_idx >= 0 else None
+        if selected_resume_idx == 0:
+            _handle_resume_upload(selected_designation)
+            return None
+        elif selected_resume_idx > 0:
+            return filtered_resumes[selected_resume_idx - 1]
+        else:
+            return None
+
+def _handle_resume_upload(selected_designation):
+    """Handle the resume upload process with popup modal."""
+    with st.expander("Upload New Resume", expanded=True):
+        st.markdown("### Upload Resume Details")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            designation_input = st.text_input(
+                "Designation",
+                value=selected_designation,
+                placeholder="e.g., Software Engineer, Data Scientist",
+                key="upload_designation"
+            )
+        
+        with col2:
+            candidate_name = st.text_input(
+                "Candidate Name",
+                placeholder="e.g., John Doe",
+                key="upload_candidate_name"
+            )
+        
+        uploaded_file = st.file_uploader(
+            "Choose Resume PDF",
+            type=['pdf'],
+            key="resume_file_uploader"
+        )
+        
+        col_upload, col_cancel = st.columns([1, 1])
+        
+        with col_upload:
+            if st.button("Save Resume", type="primary", key="save_resume_btn"):
+                if uploaded_file and designation_input and candidate_name:
+                    success = _save_uploaded_resume(uploaded_file, designation_input, candidate_name)
+                    if success:
+                        st.success("Resume uploaded successfully!")
+                        st.balloons()
+                        st.session_state.pop('upload_designation', None)
+                        st.session_state.pop('upload_candidate_name', None)
+                        st.session_state.pop('resume_file_uploader', None)
+                        st.rerun()
+                    else:
+                        st.error("Failed to save resume. Please try again.")
+                else:
+                    st.warning("Please fill in all fields and select a PDF file.")
+        
+        with col_cancel:
+            if st.button("Cancel", key="cancel_upload_btn"):
+                st.session_state.pop('upload_designation', None)
+                st.session_state.pop('upload_candidate_name', None)
+                st.session_state.pop('resume_file_uploader', None)
+                st.rerun()
+
+def _save_uploaded_resume(uploaded_file, designation, candidate_name):
+    """Save the uploaded resume to the appropriate directory."""
+    try:
+        processed_name = _process_candidate_name(candidate_name)
+        processed_designation = designation.replace(' ', '_').title()
+        
+        base_path = 'data/resume'
+        designation_path = os.path.join(base_path, processed_designation)
+        os.makedirs(designation_path, exist_ok=True)
+        
+        filename = f"{processed_name}.pdf"
+        filepath = os.path.join(designation_path, filename)
+        
+        if os.path.exists(filepath):
+            st.warning(f"A resume for {candidate_name} already exists in {designation}. Overwriting...")
+        
+        with open(filepath, 'wb') as f:
+            f.write(uploaded_file.getbuffer())
+        
+        return True
+        
+    except Exception as e:
+        st.error(f"Error saving resume: {str(e)}")
+        return False
+
+def _process_candidate_name(name):
+    """Process candidate name: capitalize words, replace spaces with _, trim whitespace."""
+    name = name.strip()
+    words = name.split()
+    capitalized_words = [word.capitalize() for word in words if word.strip()]
+    return '_'.join(capitalized_words)
 
 def _render_job_selector(col, job_descriptions):
     """Render job selector in the given column."""
