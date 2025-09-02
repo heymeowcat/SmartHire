@@ -249,33 +249,47 @@ def _display_resume_score(col, features):
 def _display_job_fit_prediction(col, features, selected_job, experience_level, resume_score):
     """Display job fit prediction and save predictions to session state."""
     with col:
-        try:
-            job_fit_result = job_fit_genai_predict(
-                features,
-                selected_job['job_summary'],
-                selected_job['job_title']
-            )
+        job_fit_result = job_fit_genai_predict(
+            features,
+            selected_job['job_summary'],
+            selected_job['job_title']
+        )
+        
+        job_fit_value = job_fit_result.get('job_fit', 'Error')
+        
+       
+        if job_fit_value == 'Error':
             st.metric(
                 label="Job Fit",
-                value=job_fit_result.get('job_fit')
+                value="Error"
             )
-
-            st.session_state.predictions = {
-                'experience_level': experience_level,
-                'resume_score': resume_score,
-                'job_fit': job_fit_result,
-                'job_title': selected_job['job_title'],
-                'job_description': selected_job['job_summary']
-            }
-
-        except Exception as e:
-            st.error(f"Error in job fit prediction: {str(e)}")
+            error_reason = job_fit_result.get('reason', 'Unknown error occurred')
+            st.error(f"Job fit prediction failed: {error_reason}")
+        else:
+            st.metric(
+                label="Job Fit",
+                value=job_fit_value
+            )
+        
+        st.session_state.predictions = {
+            'experience_level': experience_level,
+            'resume_score': resume_score,
+            'job_fit': job_fit_result,
+            'job_title': selected_job['job_title'],
+            'job_description': selected_job['job_summary']
+        }
 
 def _display_job_fit_reason():
     """Display job fit reasoning if available."""
     if 'predictions' in st.session_state:
-        reason = st.session_state.predictions['job_fit']['reason']
-        st.markdown(f"**Reason for Fit:** {reason}")
+        job_fit_data = st.session_state.predictions['job_fit']
+        job_fit_value = job_fit_data.get('job_fit', 'Error')
+        reason = job_fit_data.get('reason', 'No reason provided')
+        
+        if job_fit_value == 'Error':
+            st.error(f"**Error:** {reason}")
+        else:
+            st.markdown(f"**Reason for Fit:** {reason}")
 
 def _display_interview_readiness(features):
     """Display interview readiness section."""
