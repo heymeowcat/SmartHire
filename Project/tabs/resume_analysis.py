@@ -81,12 +81,12 @@ def _render_job_selector(col, job_descriptions):
 def _should_trigger_analysis(selected_designation, selected_resume, selected_job):
     """Check if analysis should be triggered."""
     return (selected_designation and selected_designation != '' and 
-            selected_resume and selected_job and 
+            selected_resume and selected_job is not None and 
             not st.session_state.analysis_triggered)
 
 def _has_incomplete_selection(selected_designation, selected_resume, selected_job):
     """Check if selection is incomplete."""
-    return (selected_designation == '' or not selected_resume or not selected_job)
+    return (selected_designation == '' or not selected_resume or selected_job is None)
 
 def _perform_resume_analysis(selected_resume):
     """Perform the resume analysis process."""
