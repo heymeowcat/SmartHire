@@ -12,6 +12,10 @@ def render_qa_session_tab():
         st.warning("Resume Analysis Required")
         st.write("Please analyze a resume in the 'Resume Analysis & Job Fit' tab before starting the interview session.")
         return
+
+    # Only proceed if candidate is fit (remove if incorrect)
+    if not _is_candidate_fit():
+        return 
     
     candidate_name = st.session_state.resume_features['full_name']
     job_title = st.session_state.predictions['job_title']
@@ -20,6 +24,10 @@ def render_qa_session_tab():
     _initialize_session_state(candidate_name, job_title)
     all_records = load_all_records()
     _display_interview_sessions(all_records, session_id)
+
+def _is_candidate_fit():
+    if 'predictions' not in st.session_state:
+        return False
 
 def _initialize_session_state(candidate_name, job_title):
     """Initialize session state with existing or new interview data."""
@@ -35,7 +43,7 @@ def _initialize_session_state(candidate_name, job_title):
 def _generate_new_questions(candidate_name, job_title):
     with st.spinner("AI is generating personalized questions based on the resume and job requirements..."):
         try:
-            st.session_state.interview_questions = generate_interview_questions(
+            questions = generate_interview_questions(
                 st.session_state.resume_features,
                 st.session_state.predictions['job_description'],
                 st.session_state.predictions['job_fit']['reason'],
@@ -45,6 +53,12 @@ def _generate_new_questions(candidate_name, job_title):
                 job_title
             )
             
+            # Check if questions were actually generated
+            if not questions:
+                st.error("Failed to generate questions. Please try again.")
+                return
+                
+            st.session_state.interview_questions = questions
             session_data = _create_session_data(candidate_name, job_title)
             
             if save_user_record(candidate_name, job_title, session_data):
@@ -54,9 +68,9 @@ def _generate_new_questions(candidate_name, job_title):
                 st.error("Failed to save session record")
         except Exception as e:
             st.error(f"Error generating questions: {str(e)}")
+            st.session_state.interview_questions = [] 
 
 def _create_session_data(candidate_name, job_title):
-    """Create initial session data structure."""
     return {
         'candidate_name': candidate_name,
         'job_title': job_title,
@@ -85,7 +99,15 @@ def _display_interview_sessions(all_records, current_session_id):
 def _display_questions_and_answers(record_key, session_data, questions, answers, evaluations):
     is_completed = session_data.get('completed', False)
     
+    if not questions:
+        st.error("No questions available for this session. Please try regenerating questions.")
+
+    
     for i, question in enumerate(questions):
+        if not question or 'question' not in question:
+            st.error(f"Question {i+1} is malformed. Skipping...")
+            continue
+            
         st.markdown(f"**Q{i+1}: {question['question']}**")
         
         answer = _render_answer_input(record_key, question, answers, is_completed)
@@ -93,7 +115,7 @@ def _display_questions_and_answers(record_key, session_data, questions, answers,
         if not is_completed:
             _handle_answer_submission(record_key, session_data, question, answer)
         
-        if question['id'] in evaluations:
+        if question.get('id') in evaluations:
             _display_evaluation_result(evaluations[question['id']])
 
 def _render_answer_input(record_key, question, answers, is_completed):
@@ -111,7 +133,6 @@ def _render_answer_input(record_key, question, answers, is_completed):
     )
 
 def _handle_answer_submission(record_key, session_data, question, answer):
-    """Handle the submission and evaluation of an answer."""
     if st.button(f"Submit Answer", key=f"submit_{record_key}_{question['id']}"):
         if not answer.strip():
             st.warning("Please provide an answer before submitting.")
@@ -133,7 +154,6 @@ def _handle_answer_submission(record_key, session_data, question, answer):
                 st.error(f"Evaluation error: {str(e)}")
 
 def _save_answer_and_evaluation(session_data, question_id, answer, evaluation):
-    """Save answer and evaluation to session data."""
     session_data['answers'][question_id] = answer
     session_data['evaluations'][question_id] = evaluation
     save_user_record(session_data['candidate_name'], session_data['job_title'], session_data)
