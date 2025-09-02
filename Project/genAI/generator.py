@@ -167,9 +167,10 @@ def job_fit_evaluation(prompt: str) -> Dict[str, str]:
             }
         else:
             _log_error("job_fit_evaluation", e, prompt[:100])
+            error_msg = str(e).split(" [",1)[0].strip()
             return {
                 "job_fit": "Error",
-                "reason": f"Gemini API error: {type(e).__name__}"
+                "reason": f"Gemini API error: {error_msg}"
             }
 
 def code_evaluation(prompt: str) -> Dict[str, Any]:

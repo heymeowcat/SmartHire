@@ -259,12 +259,8 @@ def _display_job_fit_prediction(col, features, selected_job, experience_level, r
         
        
         if job_fit_value == 'Error':
-            st.metric(
-                label="Job Fit",
-                value="Error"
-            )
             error_reason = job_fit_result.get('reason', 'Unknown error occurred')
-            st.error(f"Job fit prediction failed: {error_reason}")
+            st.error(f"**Job fit prediction failed:** {error_reason}")
         else:
             st.metric(
                 label="Job Fit",
