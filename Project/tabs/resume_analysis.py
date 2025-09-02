@@ -6,6 +6,7 @@ from train_model.resume_score_predictor import score_predict
 from train_model.experience_level_estimator import experience_level_predict
 from genAI.job_fit_predictor import job_fit_genai_predict
 from utils.radar_chart import create_radar_chart
+from utils.session_manager import save_uploaded_resume
 
 def render_resume_analysis_tab(resume_files, job_descriptions):
     st.header("Upload & Analyze Resume")
@@ -55,7 +56,7 @@ def _render_resume_selector(col, resume_files, selected_designation):
         filtered_resumes = [r for r in resume_files if r['designation'] == selected_designation]
         resume_options = [r['filename'] for r in filtered_resumes]
         
-        upload_option = "Upload New Resume"
+        upload_option = "📂 Upload New Resume... "
         all_options = [upload_option] + resume_options
 
         selected_resume_idx = st.selectbox(
@@ -91,7 +92,6 @@ def _handle_resume_upload(selected_designation):
         with col2:
             candidate_name = st.text_input(
                 "Candidate Name",
-                placeholder="e.g., John Doe",
                 key="upload_candidate_name"
             )
         
@@ -106,7 +106,7 @@ def _handle_resume_upload(selected_designation):
         with col_upload:
             if st.button("Save Resume", type="primary", key="save_resume_btn"):
                 if uploaded_file and designation_input and candidate_name:
-                    success = _save_uploaded_resume(uploaded_file, designation_input, candidate_name)
+                    success = save_uploaded_resume(uploaded_file, designation_input, candidate_name)
                     if success:
                         st.success("Resume uploaded successfully!")
                         st.balloons()
@@ -126,37 +126,6 @@ def _handle_resume_upload(selected_designation):
                 st.session_state.pop('resume_file_uploader', None)
                 st.rerun()
 
-def _save_uploaded_resume(uploaded_file, designation, candidate_name):
-    """Save the uploaded resume to the appropriate directory."""
-    try:
-        processed_name = _process_candidate_name(candidate_name)
-        processed_designation = designation.replace(' ', '_').title()
-        
-        base_path = 'data/resume'
-        designation_path = os.path.join(base_path, processed_designation)
-        os.makedirs(designation_path, exist_ok=True)
-        
-        filename = f"{processed_name}.pdf"
-        filepath = os.path.join(designation_path, filename)
-        
-        if os.path.exists(filepath):
-            st.warning(f"A resume for {candidate_name} already exists in {designation}. Overwriting...")
-        
-        with open(filepath, 'wb') as f:
-            f.write(uploaded_file.getbuffer())
-        
-        return True
-        
-    except Exception as e:
-        st.error(f"Error saving resume: {str(e)}")
-        return False
-
-def _process_candidate_name(name):
-    """Process candidate name: capitalize words, replace spaces with _, trim whitespace."""
-    name = name.strip()
-    words = name.split()
-    capitalized_words = [word.capitalize() for word in words if word.strip()]
-    return '_'.join(capitalized_words)
 
 def _render_job_selector(col, job_descriptions):
     """Render job selector in the given column."""

@@ -64,3 +64,35 @@ def save_to_job_scoreboard(scoreboard_data):
 
 def get_session_id(candidate_name, job_title):
     return f"{candidate_name}_{job_title}".replace(" ", "_")
+
+
+
+def save_uploaded_resume(uploaded_file, designation, candidate_name):
+    try:
+        processed_name = _process_candidate_name(candidate_name)
+        processed_designation = designation.title()
+        
+        base_path = 'data/resume'
+        designation_path = os.path.join(base_path, processed_designation)
+        os.makedirs(designation_path, exist_ok=True)
+        
+        filename = f"{processed_name}.pdf"
+        filepath = os.path.join(designation_path, filename)
+        
+        if os.path.exists(filepath):
+            st.warning(f"A resume for {candidate_name} already exists in {designation}. Overwriting...")
+        
+        with open(filepath, 'wb') as f:
+            f.write(uploaded_file.getbuffer())
+        
+        return True
+        
+    except Exception as e:
+        st.error(f"Error saving resume: {str(e)}")
+        return False
+
+def _process_candidate_name(name):
+    name = name.strip()
+    words = name.split()
+    capitalized_words = [word.capitalize() for word in words if word.strip()]
+    return '_'.join(capitalized_words)
