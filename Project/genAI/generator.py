@@ -6,21 +6,23 @@ from config import get_gemini_model, GOOGLE_GEMINI_API, GOOGLE_GEMINI_MODEL
 
 genai.configure(api_key=GOOGLE_GEMINI_API)
 
-# uncomment if you prefer to use single key
-# model = genai.GenerativeModel(GOOGLE_GEMINI_MODEL)
 model = get_gemini_model()
+
+JSON_BLOCK = "```json"
+CODE_BLOCK = "```"
 
 
 def generate(prompt):
     return model.generate_content(prompt)
 
-def resume_features(prompt:str)-> dict:
+
+def resume_features(prompt: str) -> dict:
     try:
         response = generate(prompt)
 
         json_text = response.text.strip()
-        json_text = re.sub(r'```json\n?', '', json_text)
-        json_text = re.sub(r'```\n?', '', json_text)
+        json_text = re.sub(rf'{JSON_BLOCK}\n?', '', json_text)
+        json_text = re.sub(rf'{CODE_BLOCK}\n?', '', json_text)
 
         result = json.loads(json_text)
 
@@ -48,11 +50,10 @@ def resume_features(prompt:str)-> dict:
         for key, value in result.items():
             if key in default_result:
                 default_result[key] = value
-            
+
         return default_result
-    
-    except Exception as e:
-        print(f"Error in resume parsing {str(e)}")
+
+    except Exception:
         return {
             "full_name": "None",
             "email": "None",
@@ -79,69 +80,68 @@ def interview_questions(prompt):
         response = generate(prompt)
 
         json_text = response.text.strip()
-        json_text = re.sub(r'```json\n?', '', json_text)
-        json_text = re.sub(r'```\n?', '', json_text)
+        json_text = re.sub(rf'{JSON_BLOCK}\n?', '', json_text)
+        json_text = re.sub(rf'{CODE_BLOCK}\n?', '', json_text)
 
-        json_text = json_text.replace('```json', '').replace('```', '')
+        json_text = json_text.replace(JSON_BLOCK, '').replace(CODE_BLOCK, '')
 
         questions = json.loads(json_text)
 
         if len(questions) != 5:
             questions = questions[:5] if len(questions) > 5 else questions
-            
+
         for i, q in enumerate(questions):
             q['id'] = f"Q{i+1}"
             if q.get('type') not in ['concept', 'code']:
                 q['type'] = 'concept' if i < 3 else 'code'
-                
+
         return questions
 
-    except json.JSONDecodeError as e:
-        print("Error parsing JSON:", e)
+    except json.JSONDecodeError:
         questions = None
-        
-    except Exception as e:
-        print(f"Error generating questions: {str(e)}")
+
+    except Exception:
+        questions = None
 
     return questions
 
 def job_fit_evaluation(prompt):
     try:
         response = generate(prompt)
-        
-        json_text = response.text.strip().replace('```json', '').replace('```', '')
+
+        json_text = response.text.strip().replace(JSON_BLOCK, '').replace(CODE_BLOCK, '')
         result = json.loads(json_text)
-        
+
         return {
             "job_fit": result.get("job_fit", "Not Fit"),
             "reason": result.get("reason", "Unable to determine fit")
         }
-        
-    except Exception as e:
+
+    except Exception:
         return {
             "job_fit": "Error",
             "reason": "Error in evaluation process"
         }
 
 def code_evaluation(prompt):
-    data = { 'score': 0, 'feedback': ''}
+    data = {'score': 0, 'feedback': ''}
 
     try:
         response = generate(prompt)
 
         response_text = response.text.strip()
-        
-        if response_text.startswith('```json'):
-            response_text = response_text.replace('```json', '').replace('```', '').strip()
-        elif response_text.startswith('```'):
-            response_text = response_text.replace('```', '').strip()
-        
+
+        if response_text.startswith(JSON_BLOCK):
+            response_text = response_text.replace(JSON_BLOCK, '').replace(CODE_BLOCK, '').strip()
+        elif response_text.startswith(CODE_BLOCK):
+            response_text = response_text.replace(CODE_BLOCK, '').strip()
+
         data = json.loads(response_text)
-        
-    except json.JSONDecodeError as e:
-        print(f"Error parsing JSON response: {str(e)}")
-    except Exception as e:
-        print(f"Error evaluating coding answer: {str(e)}")
+
+    except json.JSONDecodeError:
+        pass
+    except Exception:
+        pass
 
     return data
 
@@ -150,18 +150,16 @@ def concept_evaluation(prompt):
         response = generate(prompt)
 
         response_text = response.text.strip()
-        
-        if response_text.startswith('```json'):
-            response_text = response_text.replace('```json', '').replace('```', '').strip()
-        elif response_text.startswith('```'):
-            response_text = response_text.replace('```', '').strip()
-        
+
+        if response_text.startswith(JSON_BLOCK):
+            response_text = response_text.replace(JSON_BLOCK, '').replace(CODE_BLOCK, '').strip()
+        elif response_text.startswith(CODE_BLOCK):
+            response_text = response_text.replace(CODE_BLOCK, '').strip()
+
         data = json.loads(response_text)
         return data
-        
-    except json.JSONDecodeError as e:
-        print(f"Error parsing JSON response: {str(e)}")
+
+    except json.JSONDecodeError:
         return {"feedback": "Error parsing feedback"}
-    except Exception as e:
-        print(f"Error evaluating conceptual answer: {str(e)}")
+    except Exception:
         return {"feedback": "Error in evaluation process"}
