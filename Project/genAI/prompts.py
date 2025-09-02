@@ -1,4 +1,4 @@
-def GET_PROMPT_RESUME_FEATURES(resume_text):    
+def get_prompt_resume_features(resume_text):    
     PROMPT = f"""
     Extract the following information from this resume text and return as JSON:
 
@@ -37,7 +37,7 @@ def GET_PROMPT_RESUME_FEATURES(resume_text):
     return PROMPT
 
 
-def GET_PROMPT_QA(resume_features, job_description, job_fit_reason, experience_level, resume_score, student_name, job_title):
+def get_prompt_qa(resume_features, job_description, job_fit_reason, experience_level, resume_score, student_name, job_title):
     PROMPT = f"""
     Generate interview questions for:
     
@@ -82,7 +82,7 @@ def GET_PROMPT_QA(resume_features, job_description, job_fit_reason, experience_l
     return PROMPT
 
 
-def GET_PROMPT_JOB_FIT(features, job_description, job_title=""):
+def get_prompt_job_fit(features, job_description, job_title=""):
     PROMPT = f"""
     Job: {job_title}
     Description: {job_description[:500]} 
@@ -100,7 +100,7 @@ def GET_PROMPT_JOB_FIT(features, job_description, job_title=""):
     return PROMPT
 
 
-def GET_PROMPT_CODE_EVALUATOR(question_text: str, reference_answer: str, student_answer: str):
+def get_prompt_code_evaluator(question_text: str, reference_answer: str, student_answer: str):
     PROMPT = f"""
     You are a programming evaluator. 
     You will compare a student's code with a reference solution and evaluate it.
@@ -127,7 +127,7 @@ def GET_PROMPT_CODE_EVALUATOR(question_text: str, reference_answer: str, student
     return PROMPT
 
 
-def GET_PROMPT_CONCEPTUAL_FEEDBACK(question_text: str, reference_answer: str, student_answer: str):
+def get_prompt_conceptual_feedback(question_text: str, reference_answer: str, student_answer: str):
     PROMPT = f"""
     You are a programming evaluator. 
 

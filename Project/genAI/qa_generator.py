@@ -1,4 +1,4 @@
-from genAI.prompts import GET_PROMPT_QA
+from genAI.prompts import get_prompt_qa
 from genAI.generator import interview_questions
 
 def generate_interview_questions(
@@ -10,7 +10,7 @@ def generate_interview_questions(
     student_name: str,
     job_title:str
 ):
-    prompt = GET_PROMPT_QA(
+    prompt = get_prompt_qa(
         resume_features=resume_features,
         job_description=job_description,
         job_fit_reason=job_fit_reason,
