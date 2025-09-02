@@ -21,7 +21,7 @@ def get_gemini_model():
         model = genai.GenerativeModel('gemini-1.5-flash')
         print("getting gemini model was Success")
         return model
-    except:
+    except Exception:
         current_key_index = (current_key_index+1) % len(api_keys)
         genai.configure(api_key=api_keys[current_key_index])
         model = genai.GenerativeModel('gemini-1.5-flash')
