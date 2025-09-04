@@ -17,14 +17,53 @@ def render_resume_analysis_tab(resume_files, job_descriptions):
 
     selected_designation, selected_resume, selected_job = _render_selection_interface(resume_files, job_descriptions)
     
+    _handle_selection_changes(selected_designation, selected_resume, selected_job)
+    
     if _should_trigger_analysis(selected_designation, selected_resume, selected_job):
         _perform_resume_analysis(selected_resume)
     elif _has_incomplete_selection(selected_designation, selected_resume, selected_job):
         st.warning("Please select all three fields to proceed.")
-        st.session_state.analysis_triggered = False
+        _clear_analysis_results()
 
     if st.session_state.resume_features:
         _display_resume_features(st.session_state.resume_features, selected_job)
+
+def _handle_selection_changes(selected_designation, selected_resume, selected_job):
+    """Handle changes in selections and reset state accordingly."""
+    current_selection = {
+        'designation': selected_designation,
+        'resume': selected_resume['filename'] if selected_resume else None,
+        'job': selected_job['job_title'] if selected_job is not None else None
+    }
+    
+    # Initialize previous selection if not exists
+    if 'previous_selection' not in st.session_state:
+        st.session_state.previous_selection = {'designation': None, 'resume': None, 'job': None}
+    
+    # Check if any selection changed
+    if current_selection != st.session_state.previous_selection:
+        _reset_analysis_state()
+        st.session_state.previous_selection = current_selection.copy()
+
+def _reset_analysis_state():
+    """Reset all analysis-related session state."""
+    st.session_state.analysis_triggered = False
+    st.session_state.resume_features = None
+    if 'predictions' in st.session_state:
+        del st.session_state.predictions
+    # Reset interview-related state when selections change
+    st.session_state.interview_questions = None
+    if 'answers' in st.session_state:
+        st.session_state.answers = {}
+    if 'evaluations' in st.session_state:
+        st.session_state.evaluations = {}
+
+def _clear_analysis_results():
+    """Clear analysis results when selection is incomplete."""
+    if not st.session_state.analysis_triggered:
+        st.session_state.resume_features = None
+        if 'predictions' in st.session_state:
+            del st.session_state.predictions
 
 def _render_selection_interface(resume_files, job_descriptions):
     """Render the three-column selection interface and return selected values."""
@@ -125,7 +164,6 @@ def _handle_resume_upload(selected_designation):
                 st.session_state.pop('upload_candidate_name', None)
                 st.session_state.pop('resume_file_uploader', None)
                 st.rerun()
-
 
 def _render_job_selector(col, job_descriptions):
     """Render job selector in the given column."""
@@ -321,7 +359,6 @@ def _display_job_fit_prediction(col, features, selected_job, experience_level, r
         
         job_fit_value = job_fit_result.get('job_fit', 'Error')
         
-       
         if job_fit_value == 'Error':
             error_reason = job_fit_result.get('reason', 'Unknown error occurred')
             st.error(f"**Job fit prediction failed:** {error_reason}")
