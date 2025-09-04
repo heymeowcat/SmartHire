@@ -1,3 +1,0 @@
-candidate_name,job_title,experience_level,resume_score,job_fit,job_fit_reason,avg_qa_score,individual_scores,timestamp
-GOKUL CHAKKARVARTHI S,Software Engineer,Mid,66.21763544761538,Fit,Candidate has relevant experience and skills,9.09,"{""Q1"": 9.18, ""Q2"": 9.09, ""Q3"": 9.19, ""Q4"": 9.0, ""Q5"": 9.0}",2025-08-31 10:00:55
-Gokul J,Software Engineer,Mid,63.96170549013049,Fit,"Candidate possesses relevant frontend and backend skills (Node.js, MySQL) and experience.  While lacking explicit algorithm/data structure mention, the frontend skills demonstrate programming proficiency.",3.0,"{""Q1"": 5.17, ""Q2"": 4.69, ""Q3"": 5.12, ""Q4"": 0.0, ""Q5"": 0.0}",2025-09-01 08:44:37
