@@ -3,6 +3,7 @@ import json
 import re
 import logging
 from typing import Dict, Any, List, Optional
+import streamlit as st
 
 from config import get_gemini_model, GOOGLE_GEMINI_API
 
@@ -63,7 +64,13 @@ def _validate_response(response) -> bool:
    """Validate if response is valid"""
    return response and hasattr(response, 'text')
 
+@st.cache_data(ttl=300)
 def generate(prompt):
+   print(f''' *************** \n
+   {prompt}
+   \n *************** '''
+   )
+   
    return model.generate_content(prompt)
 
 def resume_features(prompt: str) -> Dict[str, Any]:
