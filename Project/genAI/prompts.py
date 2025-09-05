@@ -102,19 +102,27 @@ def get_prompt_job_fit(features, job_description, job_title=""):
 
 def get_prompt_code_evaluator(question_text: str, reference_answer: str, student_answer: str):
     PROMPT = f"""
-    You are a programming evaluator. 
-    You will compare a student's code with a reference solution and evaluate it.
+    You are an expert in programming code evaluator. 
 
-    Question: {question_text}
-    Reference Solution: {reference_answer}
-    Student Solution: {student_answer}
+    ### Task
+    Compare **Student Code** with a **Reference Code**. 
+    Evaluate correctness, completeness and code quality.
 
-    Evaluation Criteria:
+    ### Question: 
+    {question_text}
+    
+    ### Reference Code: 
+    {reference_answer}
+    
+    ### Student Code: 
+    {student_answer}
+
+    ### Evaluation Criteria:
     1. Correctness of the solution.
     2. Syntax and logical accuracy.
     3. Completeness of the answer.
     
-    Scoring:
+    ### Scoring:
     - Provide a score between 0 (poor) to 10 (perfect).
     - The score must be an integer.
 
