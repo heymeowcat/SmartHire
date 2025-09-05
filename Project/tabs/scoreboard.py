@@ -19,3 +19,5 @@ def render_scoreboard_tab():
        display_df.columns =['Candidate', 'Job Role', 'Experience Level', 'Resume Score', 'Average QA Score', 'Job Fit Reason']
 
        st.dataframe(display_df)
+   else:
+        st.error("No Scorecard Available. Please go to Resume & Fit Step.")
