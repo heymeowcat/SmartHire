@@ -20,4 +20,5 @@ def render_scoreboard_tab():
 
        st.dataframe(display_df)
    else:
-       st.warning("No Scorecard Available. Please go to Resume & Fit Step.")
+       st.info("Please Complete QA Session in the 'Interview QA Session' tab before viewing scoreboard.")
+       return
