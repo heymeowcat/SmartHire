@@ -1,3 +1,5 @@
 Project/.env
 pytest_old/run.sh
 pytest_old/tests.py
+__pycache__/
+*.pyc

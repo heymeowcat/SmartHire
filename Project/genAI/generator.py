@@ -64,12 +64,12 @@ def _validate_response(response) -> bool:
    """Validate if response is valid"""
    return response and hasattr(response, 'text')
 
-@st.cache_data(ttl=900) # cache same prompt for 15 mins
+@st.cache_data(ttl=900 , show_spinner=False) 
 def generate(prompt):
-   print(f''' ******* PROMPT START ******** \n
-   {prompt}
-   \n ******* PROMPT END ******** '''
-   )
+   print("\n" + "="*40)
+   print("PROMPT SENT TO MODEL:")
+   print(prompt)
+   print("="*40 + "\n")
    
    return model.generate_content(prompt)
 
