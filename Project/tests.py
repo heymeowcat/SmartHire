@@ -28,7 +28,6 @@ def test_module_and_function_existence():
 
     for name, module_path in module_paths.items():
         module = importlib.import_module(module_path)
-        assert module is not None, f"Module {module_path} not found."
 
         if name in expected_functions:
             funcs = [f[0] for f in inspect.getmembers(module, inspect.isfunction)]
