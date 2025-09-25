@@ -209,6 +209,21 @@ def _perform_resume_analysis(selected_resume):
             st.error(f"Error analyzing resume: {str(e)}")
             st.session_state.analysis_triggered = False
 
+def _is_extraction_failed(features):
+    failed_indicators = [
+        features.get('full_name') == 'None',
+        features.get('email') == 'None', 
+        features.get('phone') == 'None',
+        features.get('total_experience_years', 0) == 0.0,
+        features.get('education_level') == 'None',
+        len(features.get('skills', [])) == 0,
+        len(features.get('projects', [])) == 0,
+        len(features.get('certifications', [])) == 0
+    ]
+    
+   
+    return sum(failed_indicators) >= 6 
+
 def _display_resume_features(features, selected_job):
     with st.expander("Extracted Resume Features"):
         _render_feature_columns(features)
@@ -282,18 +297,20 @@ def _render_certifications_section(features):
     if features.get('certifications'):
         st.subheader("Certifications")
         for cert in features['certifications']:
-            st.write(f"● {cert}")
+            st.write(f"■ {cert}")
 
 def _display_evaluation_results(features, selected_job):
     st.markdown("### AI Evaluation Results")
 
+    extraction_failed = _is_extraction_failed(features)
+    
     resume_model_features = _prepare_resume_model_features(features)
     experience_model_features = _prepare_experience_model_features(features)
 
     col1, col2, col3 = st.columns(3)
     
-    experience_level = _display_experience_prediction(col1, experience_model_features)
-    resume_score = _display_resume_score(col2, resume_model_features)
+    experience_level = _display_experience_prediction(col1, experience_model_features, extraction_failed)
+    resume_score = _display_resume_score(col2, resume_model_features, extraction_failed)
     _display_job_fit_prediction(col3, features, selected_job, experience_level, resume_score)
     
     _display_job_fit_reason()
@@ -320,9 +337,17 @@ def _prepare_experience_model_features(features):
         'leadership_experience': leadership_exp
     }
 
-def _display_experience_prediction(col, features):
+def _display_experience_prediction(col, features, extraction_failed):
     """Display experience level prediction."""
     with col:
+        if extraction_failed:
+            st.metric(
+                label="Experience Level",
+                value="Error"
+            )
+            st.error("Analysis not available - Resume feature extraction failed")
+            return None
+            
         try:
             predicted_experience = experience_level_predict(features)
             st.metric(
@@ -334,9 +359,17 @@ def _display_experience_prediction(col, features):
             st.error(f"Error in experience prediction: {str(e)}")
             return None
 
-def _display_resume_score(col, features):
+def _display_resume_score(col, features, extraction_failed):
     """Display resume score prediction."""
     with col:
+        if extraction_failed:
+            st.metric(
+                label="Resume Score",
+                value="Error"
+            )
+            st.error("Analysis not available - Resume feature extraction failed")
+            return None
+            
         try:
             resume_score = score_predict(features)
             st.metric(
